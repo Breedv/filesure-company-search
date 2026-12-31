@@ -4,7 +4,7 @@ A fuzzy search page over 600 fictional Indian companies, built for the FileSure 
 
 ## Live Demo
 
-🔗 **[Open the search page](https://breedvarpe.github.io/filesure-company-search/)**
+🔗 **[Open the search page](https://breedv.github.io/filesure-company-search/)**
 
 ## Features
 
@@ -29,15 +29,15 @@ The 600 companies are embedded as JSON directly in the HTML file. At ~103 KB tot
 
 ## How it handles edge cases
 
-| Input | Behaviour |
-|-------|-----------|
-| Empty search box | Shows helpful prompt, try-chips for quick examples |
-| Misspelt name ("Kaveria" → Kaveriya) | Fuzzy match finds it |
-| Old/former name ("Everline Foods") | Searches old_name field, shows "Formerly: ..." |
-| CIN number | Exact or partial match on company number |
-| Very long input | Search still works, no layout break |
-| No results | Clear message with suggestions on what to try |
-| Filters only (no text) | Shows all companies matching the filter, alphabetically |
+| Input                                | Behaviour                                               |
+| ------------------------------------ | ------------------------------------------------------- |
+| Empty search box                     | Shows helpful prompt, try-chips for quick examples      |
+| Misspelt name ("Kaveria" → Kaveriya) | Fuzzy match finds it                                    |
+| Old/former name ("Everline Foods")   | Searches old_name field, shows "Formerly: ..."          |
+| CIN number                           | Exact or partial match on company number                |
+| Very long input                      | Search still works, no layout break                     |
+| No results                           | Clear message with suggestions on what to try           |
+| Filters only (no text)               | Shows all companies matching the filter, alphabetically |
 
 ## AI Chats
 
