@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Company Search — FileSure</title>
+<meta name="description" content="Search Indian companies by name, old name or CIN. Fuzzy matching finds results even with typos.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%232563eb'/><text x='50%25' y='55%25' dominant-baseline='central' text-anchor='middle' fill='white' font-size='18' font-weight='bold' font-family='system-ui'>F</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #9ca3af;
+  --text-faint: #d1d5db;
+  --border: #e5e7eb;
+  --border-hover: #d1d5db;
+  --ring: rgba(37, 99, 235, 0.12);
+  --blue-600: #2563eb;
+  --blue-700: #1d4ed8;
+  --blue-50: #eff6ff;
+  --green-600: #059669;
+  --green-50: #ecfdf5;
+  --red-600: #dc2626;
+  --red-50: #fef2f2;
+  --amber-600: #d97706;
+  --amber-50: #fffbeb;
+  --violet-600: #7c3aed;
+  --violet-50: #f5f3ff;
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.06), 0 2px 4px -2px rgba(0,0,0,0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.06), 0 4px 6px -4px rgba(0,0,0,0.04);
+  --transition: 150ms ease;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+/* ═══ HEADER ═══ */
+.header {
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255,255,255,0.88);
+}
+
+.header-inner {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--text-primary);
+}
+
+.logo-mark {
+  width: 26px;
+  height: 26px;
+  background: var(--blue-600);
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.logo-mark svg { width: 14px; height: 14px; }
+
+.logo-name {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.header-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+  margin: 0 4px;
+}
+
+.header-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* ═══ MAIN ═══ */
+.main {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 36px 24px 100px;
+}
+
+/* ═══ HERO ═══ */
+.hero {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.hero-title {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+  line-height: 1.2;
+}
+
+.hero-sub {
+  font-size: 15px;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+/* ═══ SEARCH PANEL ═══ */
+.search-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 20px;
+  margin-bottom: 12px;
+}
+
+.search-field {
+  position: relative;
+  margin-bottom: 14px;
+}
+
+.search-field svg.si {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--text-muted);
+  pointer-events: none;
+  transition: color var(--transition);
+}
+
+.search-field:focus-within svg.si { color: var(--blue-600); }
+
+.search-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 44px 0 44px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--text-primary);
+  background: var(--bg);
+  outline: none;
+  transition: all var(--transition);
+}
+
+.search-input:hover { border-color: var(--border-hover); }
+
+.search-input:focus {
+  border-color: var(--blue-600);
+  box-shadow: 0 0 0 3px var(--ring);
+  background: var(--surface);
+}
+
+.search-input::placeholder { color: var(--text-muted); }
+
+.search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  transition: all var(--transition);
+}
+
+.search-clear:hover { background: var(--bg); color: var(--text-secondary); }
+.search-clear.show { display: flex; }
+
+.search-shortcut {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-size: 12px;
+  font-family: inherit;
+  color: var(--text-faint);
+  border: 1px solid var(--text-faint);
+  border-radius: 4px;
+  padding: 1px 6px;
+  line-height: 1.5;
+  transition: opacity var(--transition);
+}
+
+.search-shortcut.hide { opacity: 0; }
+
+/* Filters row */
+.filters {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.filter-select {
+  flex: 1;
+  height: 38px;
+  padding: 0 30px 0 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--text-secondary);
+  background: var(--surface);
+  appearance: none;
+  outline: none;
+  cursor: pointer;
+  transition: all var(--transition);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='%239ca3af' viewBox='0 0 16 16'%3E%3Cpath d='M8 12L2 6h12z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+
+.filter-select:hover { border-color: var(--border-hover); }
+.filter-select:focus { border-color: var(--blue-600); box-shadow: 0 0 0 3px var(--ring); }
+.filter-select.active { color: var(--text-primary); border-color: var(--blue-600); background-color: var(--blue-50); }
+
+.result-info {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+/* ═══ TRY CHIPS ═══ */
+.try-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.try-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-family: inherit;
+  padding: 5px 14px;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition);
+  font-weight: 450;
+}
+
+.chip:hover {
+  border-color: var(--blue-600);
+  color: var(--blue-600);
+  background: var(--blue-50);
+}
+
+.chip-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+/* ═══ COMPANY CARDS ═══ */
+.results { display: flex; flex-direction: column; gap: 6px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  transition: all var(--transition);
+}
+
+.card:hover {
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-md);
+}
+
+.card-row-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 2px;
+}
+
+.card-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.card-name mark {
+  background: #fde68a;
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 1px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 3px 10px;
+  border-radius: 100px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+.badge-active { background: var(--green-50); color: var(--green-600); }
+.badge-strikeoff { background: var(--red-50); color: var(--red-600); }
+.badge-amalgamated { background: var(--violet-50); color: var(--violet-600); }
+.badge-liquidation { background: var(--amber-50); color: var(--amber-600); }
+
+.badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.card-old-name {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  padding-left: 1px;
+}
+
+.card-old-name mark {
+  background: #fde68a;
+  color: var(--text-secondary);
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+.card-meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  background: var(--bg);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+}
+
+.meta svg {
+  width: 13px;
+  height: 13px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.meta-cin {
+  font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+  font-size: 11.5px;
+  letter-spacing: -0.2px;
+}
+
+.meta-cin mark {
+  background: #fde68a;
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+/* ═══ EMPTY / INITIAL STATES ═══ */
+.state-box {
+  text-align: center;
+  padding: 56px 24px;
+}
+
+.state-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 16px;
+  background: var(--bg);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.state-icon svg { width: 24px; height: 24px; color: var(--text-muted); }
+
+.state-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.state-desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+  max-width: 380px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.state-tips {
+  margin-top: 20px;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+
+.state-tip {
+  font-size: 13px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.state-tip::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  flex-shrink: 0;
+}
+
+/* ═══ FOOTER ═══ */
+.footer {
+  text-align: center;
+  padding: 20px 24px;
+  font-size: 12px;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  margin-top: 48px;
+}
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 640px) {
+  .main { padding: 24px 16px 80px; }
+  .hero-title { font-size: 23px; }
+  .hero-sub { font-size: 14px; }
+  .search-panel { padding: 16px; }
+  .search-input { height: 46px; font-size: 16px; }
+  .filters { flex-wrap: wrap; }
+  .filter-select { flex: 1 1 calc(50% - 5px); min-width: 0; }
+  .result-info { flex-basis: 100%; text-align: right; }
+  .card { padding: 14px 16px; }
+  .card-row-top { flex-direction: column; gap: 8px; }
+  .card-meta { gap: 4px; }
+  .meta { font-size: 12px; padding: 3px 8px; }
+  .header-inner { padding: 0 16px; }
+  .header-label { display: none; }
+  .header-divider { display: none; }
+  .try-row { gap: 6px; }
+  .chip { padding: 4px 12px; font-size: 12.5px; }
+  .search-shortcut { display: none; }
+}
+
+@media (max-width: 380px) {
+  .filter-select { flex: 1 1 100%; }
+}
+
+/* ═══ FADE-IN ═══ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card { animation: fadeUp 0.2s ease both; }
+.results .card:nth-child(2) { animation-delay: 20ms; }
+.results .card:nth-child(3) { animation-delay: 40ms; }
+.results .card:nth-child(4) { animation-delay: 60ms; }
+.results .card:nth-child(5) { animation-delay: 80ms; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      </div>
+      <span class="logo-name">FileSure</span>
+    </a>
+    <div class="header-divider"></div>
+    <span class="header-label">Company Search</span>
+  </div>
+</header>
+
+<main class="main">
+  <div class="hero">
+    <h1 class="hero-title">Search Indian Companies</h1>
+    <p class="hero-sub">Find any company by name, old name or CIN — even with a typo</p>
+  </div>
+
+  <div class="search-panel">
+    <div class="search-field">
+      <svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" class="search-input" id="searchInput" placeholder="Company name, old name or CIN…" autocomplete="off" spellcheck="false" autofocus>
+      <button class="search-clear" id="clearBtn" aria-label="Clear">×</button>
+      <span class="search-shortcut" id="shortcutHint">/</span>
+    </div>
+    <div class="filters">
+      <select class="filter-select" id="stateFilter" aria-label="Filter by state">
+        <option value="">All states</option>
+      </select>
+      <select class="filter-select" id="statusFilter" aria-label="Filter by status">
+        <option value="">All statuses</option>
+      </select>
+      <span class="result-info" id="resultInfo"></span>
+    </div>
+  </div>
+
+  <div class="try-row" id="tryRow">
+    <span class="try-label">Try:</span>
+    <button class="chip" data-q="Bluepeak">Bluepeak</button>
+    <button class="chip" data-q="Kaveria">Kaveria <span class="chip-hint">(typo)</span></button>
+    <button class="chip" data-q="Everline Foods">Everline Foods <span class="chip-hint">(old name)</span></button>
+    <button class="chip" data-q="U86586MH2014PLC102740">CIN lookup</button>
+  </div>
+
+  <div id="output"></div>
+</main>
+
+<footer class="footer">
+  Built for the FileSure hiring project · Data is fictional · 600 companies
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js"></script>
+<script>
+// ── Company data ──
+const D = [{"c":"U63241UP2023PTC100000","n":"Chandika Textiles Private Limited","o":"","s":"Uttar Pradesh","i":"2023-07-22","t":"Strike Off","p":14200000},{"c":"U26441RJ1988PLC100137","n":"Bluepeak Infra India Limited","o":"","s":"Rajasthan","i":"1988-03-18","t":"Active","p":1500000},{"c":"U63583TN2003PTC100274","n":"Kaveriya Trading India Private Limited","o":"","s":"Tamil Nadu","i":"2003-11-25","t":"Strike Off","p":10200000},{"c":"U91543WB1991PTC100411","n":"Quillon Agro India Private Limited","o":"Everline Foods Pvt Ltd","s":"West Bengal","i":"1991-10-04","t":"Active","p":47400000},{"c":"U77625KA1992PTC100548","n":"Parvatiya Trading Private Limited","o":"","s":"Karnataka","i":"1992-08-08","t":"Active","p":46700000},{"c":"U16488TG1997PTC100685","n":"Manthan Logistics Private Limited","o":"Harbourly Electricals Private Limited","s":"Telangana","i":"1997-10-23","t":"Active","p":42900000},{"c":"U17981RJ2009PTC100822","n":"Sahyadriya Healthcare Private Limited","o":"","s":"Rajasthan","i":"2009-04-28","t":"Amalgamated","p":34000000},{"c":"U20696TG2013PTC100959","n":"Sahyadriya Logistics India Private Limited","o":"","s":"Telangana","i":"2013-04-03","t":"Strike Off","p":41500000},{"c":"U15116WB1993PTC101096","n":"Bluepeak Trading Private Limited","o":"","s":"West Bengal","i":"1993-10-15","t":"Amalgamated","p":8300000},{"c":"U61825MH1991PTC101233","n":"Bluepeak Chemicals Private Limited","o":"","s":"Maharashtra","i":"1991-09-28","t":"Active","p":38800000},{"c":"U34950MH2019PTC101370","n":"Kaveriya Trading Private Limited","o":"","s":"Maharashtra","i":"2019-05-11","t":"Strike Off","p":8500000},{"c":"U33447KL1989PTC101507","n":"Bluepeak Software India Private Limited","o":"","s":"Kerala","i":"1989-04-20","t":"Active","p":44600000},{"c":"U43191KA2020PTC101644","n":"Zephyrus Logistics Private Limited","o":"","s":"Karnataka","i":"2020-02-09","t":"Strike Off","p":14600000},{"c":"U39395MH1999PTC101781","n":"Chandika Textiles India Private Limited","o":"","s":"Maharashtra","i":"1999-12-16","t":"Active","p":10700000},{"c":"U87474KA2021PLC101918","n":"Manthan Steels India Limited","o":"","s":"Karnataka","i":"2021-12-24","t":"Under Liquidation","p":33700000},{"c":"U80156RJ2000PTC102055","n":"Yashodeep Agro Private Limited","o":"","s":"Rajasthan","i":"2000-10-02","t":"Active","p":4900000},{"c":"U55876TG1990PTC102192","n":"Kaveriya Chemicals Private Limited","o":"","s":"Telangana","i":"1990-05-19","t":"Amalgamated","p":12500000},{"c":"U95885KL2008PTC102329","n":"Yashodeep Chemicals Private Limited","o":"","s":"Kerala","i":"2008-12-21","t":"Amalgamated","p":42300000},{"c":"U85618WB2013PLC102466","n":"Nilgirica Foods Limited","o":"","s":"West Bengal","i":"2013-08-01","t":"Amalgamated","p":35700000},{"c":"U53217MH1991PTC102603","n":"Harbourly Agro India Private Limited","o":"","s":"Maharashtra","i":"1991-02-26","t":"Active","p":11400000},{"c":"U86586MH2014PLC102740","n":"Vasundhra Packaging Limited","o":"Udayan Healthcare Limited","s":"Maharashtra","i":"2014-05-09","t":"Under Liquidation","p":19400000},{"c":"U98362GJ2011PTC102877","n":"Zephyrus Electricals Private Limited","o":"","s":"Gujarat","i":"2011-11-11","t":"Active","p":47000000},{"c":"U53131KA2023PTC103014","n":"Falconry Healthcare India Private Limited","o":"","s":"Karnataka","i":"2023-02-20","t":"Active","p":29300000},{"c":"U34882MH2008PTC103151","n":"Harbourly Software India Private Limited","o":"","s":"Maharashtra","i":"2008-01-09","t":"Active","p":33500000},{"c":"U29657RJ2015PTC103288","n":"Everline Electricals India Private Limited","o":"","s":"Rajasthan","i":"2015-10-24","t":"Under Liquidation","p":44200000},{"c":"U21546KA2008PLC103425","n":"Westbrooke Steels Limited","o":"","s":"Karnataka","i":"2008-10-10","t":"Amalgamated","p":1700000},{"c":"U75355DL2019PLC103562","n":"Girnar Infra (India) Limited","o":"","s":"Delhi","i":"2019-04-01","t":"Active","p":34200000},{"c":"U99973WB1988PLC103699","n":"Rangoliya Trading Limited","o":"Udayan Electricals Limited","s":"West Bengal","i":"1988-10-25","t":"Under Liquidation","p":19600000},{"c":"U45965TN1987PTC103836","n":"Rangoliya Healthcare Private Limited","o":"","s":"Tamil Nadu","i":"1987-02-27","t":"Active","p":45600000},{"c":"U64631GJ2023PTC103973","n":"Rangoliya Steels India Private Limited","o":"","s":"Gujarat","i":"2023-03-07","t":"Amalgamated","p":22800000},{"c":"U41667KA1994PTC104110","n":"Manthan Logistics Private Limited","o":"","s":"Karnataka","i":"1994-04-25","t":"Active","p":600000},{"c":"U78103KL2005PLC104247","n":"Tarangini Chemicals Limited","o":"","s":"Kerala","i":"2005-07-06","t":"Active","p":41800000},{"c":"U42279DL2015PLC104384","n":"Udayan Healthcare Limited","o":"","s":"Delhi","i":"2015-01-12","t":"Active","p":27200000},{"c":"U64183RJ1994PLC104521","n":"Udayan Infra Limited","o":"","s":"Rajasthan","i":"1994-04-05","t":"Active","p":7800000},{"c":"U62755UP2012PTC104658","n":"Kaveriya Foods Private Limited","o":"","s":"Uttar Pradesh","i":"2012-09-16","t":"Active","p":15000000},{"c":"U77214RJ2016PTC104795","n":"Sahyadriya Foods Private Limited","o":"","s":"Rajasthan","i":"2016-11-23","t":"Active","p":11200000},{"c":"U43490MH1995PTC104932","n":"Falconry Software Private Limited","o":"","s":"Maharashtra","i":"1995-07-21","t":"Active","p":14600000},{"c":"U37014TN1989PTC105069","n":"Vasundhra Steels India Private Limited","o":"","s":"Tamil Nadu","i":"1989-04-06","t":"Active","p":37800000},{"c":"U33655GJ1999PTC105206","n":"Lotusfield Textiles India Private Limited","o":"","s":"Gujarat","i":"1999-06-18","t":"Active","p":39700000},{"c":"U16099UP1985PTC105343","n":"Sahyadriya Trading Private Limited","o":"","s":"Uttar Pradesh","i":"1985-11-24","t":"Active","p":17800000},{"c":"U19841WB2015PTC105480","n":"Devgiri Packaging India Private Limited","o":"","s":"West Bengal","i":"2015-07-27","t":"Active","p":38200000},{"c":"U53599GJ2003PTC105617","n":"Devgiri Chemicals Private Limited","o":"","s":"Gujarat","i":"2003-04-02","t":"Amalgamated","p":3500000},{"c":"U24696KA2011PTC105754","n":"Zephyrus Healthcare India Private Limited","o":"","s":"Karnataka","i":"2011-06-24","t":"Amalgamated","p":19600000},{"c":"U41292RJ1989PTC105891","n":"Lotusfield Chemicals Private Limited","o":"","s":"Rajasthan","i":"1989-12-27","t":"Active","p":48100000},{"c":"U13715WB2013PLC106028","n":"Nilgirica Textiles Limited","o":"","s":"West Bengal","i":"2013-08-21","t":"Under Liquidation","p":12000000},{"c":"U93910KA2020PTC106165","n":"Kaveriya Foods Private Limited","o":"","s":"Karnataka","i":"2020-09-28","t":"Active","p":7600000},{"c":"U89691DL2001PTC106302","n":"Indrayani Packaging (India) Private Limited","o":"","s":"Delhi","i":"2001-11-06","t":"Active","p":45500000},{"c":"U35223KL2024PLC106439","n":"Orchidale Electricals India Limited","o":"","s":"Kerala","i":"2024-02-21","t":"Amalgamated","p":18400000},{"c":"U86288KA2010PTC106576","n":"Rangoliya Textiles India Private Limited","o":"","s":"Karnataka","i":"2010-02-13","t":"Strike Off","p":4100000},{"c":"U94768MH1999PTC106713","n":"Orchidale Trading (India) Private Limited","o":"","s":"Maharashtra","i":"1999-10-08","t":"Strike Off","p":21800000},{"c":"U74772KA2005PTC106850","n":"Vasundhra Agro Private Limited","o":"","s":"Karnataka","i":"2005-12-16","t":"Active","p":18100000},{"c":"U32382KA2017PLC106987","n":"Vasundhra Agro India Limited","o":"","s":"Karnataka","i":"2017-01-26","t":"Active","p":33000000},{"c":"U80811WB2021PLC107124","n":"Indrayani Steels Limited","o":"","s":"West Bengal","i":"2021-06-25","t":"Active","p":15800000},{"c":"U84444MH1986PTC107261","n":"Udayan Textiles Private Limited","o":"","s":"Maharashtra","i":"1986-07-27","t":"Strike Off","p":41400000},{"c":"U76948MH1992PTC107398","n":"Indrayani Healthcare Private Limited","o":"","s":"Maharashtra","i":"1992-03-08","t":"Active","p":34200000},{"c":"U45844DL2005PTC107535","n":"Quillon Textiles India Private Limited","o":"","s":"Delhi","i":"2005-04-21","t":"Under Liquidation","p":18200000},{"c":"U49858GJ1988PTC107672","n":"Rangoliya Trading India Private Limited","o":"","s":"Gujarat","i":"1988-05-02","t":"Strike Off","p":31500000},{"c":"U72573WB2013PTC107809","n":"Bluepeak Textiles India Private Limited","o":"","s":"West Bengal","i":"2013-03-19","t":"Active","p":40000000},{"c":"U42326GJ1987PTC107946","n":"Parvatiya Trading Private Limited","o":"","s":"Gujarat","i":"1987-11-17","t":"Active","p":42600000},{"c":"U10977TN1991PTC108083","n":"Manthan Trading Private Limited","o":"","s":"Tamil Nadu","i":"1991-10-25","t":"Active","p":26000000},{"c":"U38445UP2012PTC108220","n":"Harbourly Steels India Private Limited","o":"","s":"Uttar Pradesh","i":"2012-10-24","t":"Amalgamated","p":15800000},{"c":"U50097TN2012PTC108357","n":"Bluepeak Software Private Limited","o":"","s":"Tamil Nadu","i":"2012-05-17","t":"Amalgamated","p":16300000},{"c":"U78052DL2020PTC108494","n":"Bluepeak Electricals Private Limited","o":"","s":"Delhi","i":"2020-03-23","t":"Active","p":18400000},{"c":"U62464DL2024PLC108631","n":"Nilgirica Agro India Limited","o":"","s":"Delhi","i":"2024-10-16","t":"Strike Off","p":23200000},{"c":"U57420DL2017PLC108768","n":"Nilgirica Healthcare India Limited","o":"","s":"Delhi","i":"2017-08-19","t":"Active","p":23500000},{"c":"U84305KL1999PLC108905","n":"Aarohan Packaging India Limited","o":"","s":"Kerala","i":"1999-08-08","t":"Active","p":18500000},{"c":"U85803TG1991PTC109042","n":"Nilgirica Packaging Private Limited","o":"","s":"Telangana","i":"1991-05-18","t":"Strike Off","p":39200000},{"c":"U68991MH2022PTC109179","n":"Tarangini Infra Private Limited","o":"","s":"Maharashtra","i":"2022-02-22","t":"Active","p":4700000},{"c":"U49984TG2022PTC109316","n":"Vasundhra Chemicals Private Limited","o":"","s":"Telangana","i":"2022-04-24","t":"Active","p":24200000},{"c":"U83705RJ2001PTC109453","n":"Zephyrus Infra India Private Limited","o":"","s":"Rajasthan","i":"2001-03-01","t":"Amalgamated","p":15400000},{"c":"U76544GJ1992PTC109590","n":"Tarangini Agro India Private Limited","o":"","s":"Gujarat","i":"1992-06-16","t":"Active","p":47900000},{"c":"U68945UP1997PTC109727","n":"Devgiri Agro Private Limited","o":"","s":"Uttar Pradesh","i":"1997-02-19","t":"Active","p":12900000},{"c":"U93631MH2005PTC109864","n":"Devgiri Textiles Private Limited","o":"","s":"Maharashtra","i":"2005-01-17","t":"Active","p":15100000},{"c":"U56357KL2023PTC110001","n":"Udayan Electricals India Private Limited","o":"","s":"Kerala","i":"2023-03-26","t":"Active","p":33000000},{"c":"U45539WB2009PTC110138","n":"Manthan Trading Private Limited","o":"","s":"West Bengal","i":"2009-09-05","t":"Strike Off","p":44400000},{"c":"U63757MH1997PTC110275","n":"Zephyrus Chemicals Private Limited","o":"","s":"Maharashtra","i":"1997-04-22","t":"Active","p":27200000},{"c":"U52577TN2024PLC110412","n":"Kaveriya Electricals Limited","o":"","s":"Tamil Nadu","i":"2024-12-17","t":"Active","p":48200000},{"c":"U91852TN2008PTC110549","n":"Sahyadriya Trading India Private Limited","o":"","s":"Tamil Nadu","i":"2008-09-26","t":"Active","p":16200000},{"c":"U25393KL2019PTC110686","n":"Indrayani Chemicals India Private Limited","o":"","s":"Kerala","i":"2019-08-28","t":"Active","p":49000000},{"c":"U41446RJ1996PTC110823","n":"Bluepeak Electricals Private Limited","o":"","s":"Rajasthan","i":"1996-11-06","t":"Amalgamated","p":32900000},{"c":"U82246UP1986PTC110960","n":"Chandika Infra Private Limited","o":"Vasundhra Trading Private Limited","s":"Uttar Pradesh","i":"1986-11-10","t":"Amalgamated","p":35400000},{"c":"U33639UP1993PTC111097","n":"Aarohan Steels Private Limited","o":"Parvatiya Logistics Pvt Ltd","s":"Uttar Pradesh","i":"1993-11-02","t":"Active","p":31800000},{"c":"U29020RJ1998PTC111234","n":"Sahyadriya Healthcare Private Limited","o":"","s":"Rajasthan","i":"1998-09-09","t":"Under Liquidation","p":45900000},{"c":"U67470KL2012PTC111371","n":"Girnar Infra Private Limited","o":"","s":"Kerala","i":"2012-06-22","t":"Active","p":29800000},{"c":"U99971RJ1991PLC111508","n":"Udayan Packaging Limited","o":"","s":"Rajasthan","i":"1991-08-16","t":"Under Liquidation","p":47600000},{"c":"U72092WB2015PTC111645","n":"Parvatiya Agro Private Limited","o":"","s":"West Bengal","i":"2015-07-04","t":"Amalgamated","p":29600000},{"c":"U57887TG1997PTC111782","n":"Udayan Textiles India Private Limited","o":"","s":"Telangana","i":"1997-03-01","t":"Active","p":36500000},{"c":"U71593WB2006PTC111919","n":"Harbourly Foods Private Limited","o":"","s":"West Bengal","i":"2006-12-07","t":"Active","p":1800000},{"c":"U45582DL2000PTC112056","n":"Orchidale Textiles Private Limited","o":"","s":"Delhi","i":"2000-12-23","t":"Strike Off","p":24900000},{"c":"U18201KL2015PLC112193","n":"Quillon Trading Limited","o":"","s":"Kerala","i":"2015-10-06","t":"Active","p":7800000},{"c":"U79530TN2001PTC112330","n":"Chandika Agro Private Limited","o":"Parvatiya Agro Pvt Ltd","s":"Tamil Nadu","i":"2001-01-01","t":"Active","p":17700000},{"c":"U70611TG2018PTC112467","n":"Jaldhara Logistics Private Limited","o":"","s":"Telangana","i":"2018-04-19","t":"Active","p":38100000},{"c":"U97677WB2009PTC112604","n":"Quillon Healthcare Private Limited","o":"","s":"West Bengal","i":"2009-10-22","t":"Active","p":20600000},{"c":"U48857TN2005PTC112741","n":"Vasundhra Chemicals Private Limited","o":"","s":"Tamil Nadu","i":"2005-09-16","t":"Active","p":45100000},{"c":"U43645GJ2005PLC112878","n":"Yashodeep Agro India Limited","o":"","s":"Gujarat","i":"2005-10-10","t":"Active","p":31200000},{"c":"U73449RJ2021PTC113015","n":"Chandika Electricals Private Limited","o":"","s":"Rajasthan","i":"2021-11-18","t":"Amalgamated","p":27600000},{"c":"U74676WB2022PTC113152","n":"Aarohan Chemicals India Private Limited","o":"","s":"West Bengal","i":"2022-11-05","t":"Active","p":1400000},{"c":"U14745KA2000PTC113289","n":"Vasundhra Electricals India Private Limited","o":"","s":"Karnataka","i":"2000-09-12","t":"Amalgamated","p":43600000},{"c":"U21321UP1986PTC113426","n":"Lotusfield Trading Private Limited","o":"","s":"Uttar Pradesh","i":"1986-04-24","t":"Active","p":22700000},{"c":"U63084KA1992PTC113563","n":"Devgiri Textiles Private Limited","o":"","s":"Karnataka","i":"1992-04-24","t":"Active","p":28800000},{"c":"U10581WB2014PLC113700","n":"Westbrooke Trading Limited","o":"","s":"West Bengal","i":"2014-12-21","t":"Active","p":39100000},{"c":"U44247WB2021PTC113837","n":"Lotusfield Trading Private Limited","o":"","s":"West Bengal","i":"2021-06-20","t":"Active","p":28300000},{"c":"U67404TN1997PTC113974","n":"Manthan Infra Private Limited","o":"","s":"Tamil Nadu","i":"1997-11-15","t":"Active","p":19700000},{"c":"U45760DL1987PTC114111","n":"Yashodeep Packaging Private Limited","o":"","s":"Delhi","i":"1987-05-11","t":"Active","p":16600000},{"c":"U42967DL2009PTC114248","n":"Kaveriya Infra India Private Limited","o":"","s":"Delhi","i":"2009-10-13","t":"Active","p":31700000},{"c":"U42723KL2017PTC114385","n":"Westbrooke Foods Private Limited","o":"Vasundhra Healthcare Private Limited","s":"Kerala","i":"2017-03-23","t":"Active","p":16500000},{"c":"U79184TG2002PLC114522","n":"Parvatiya Healthcare Limited","o":"","s":"Telangana","i":"2002-07-26","t":"Under Liquidation","p":46000000},{"c":"U35672MH2006PTC114659","n":"Harbourly Electricals India Private Limited","o":"","s":"Maharashtra","i":"2006-08-01","t":"Active","p":16200000},{"c":"U23118KA1990PLC114796","n":"Harbourly Trading Limited","o":"","s":"Karnataka","i":"1990-03-17","t":"Active","p":8200000},{"c":"U42594TN2009PTC114933","n":"Everline Healthcare Private Limited","o":"Manthan Steels Pvt Ltd","s":"Tamil Nadu","i":"2009-03-25","t":"Amalgamated","p":48100000},{"c":"U51154UP1988PLC115070","n":"Orchidale Chemicals Limited","o":"","s":"Uttar Pradesh","i":"1988-08-23","t":"Active","p":12500000},{"c":"U95186RJ1992PTC115207","n":"Tarangini Foods Private Limited","o":"Lotusfield Healthcare Pvt Ltd","s":"Rajasthan","i":"1992-11-03","t":"Active","p":7300000},{"c":"U47588MH2011PTC115344","n":"Westbrooke Electricals India Private Limited","o":"","s":"Maharashtra","i":"2011-12-02","t":"Active","p":39700000},{"c":"U98412WB1992PTC115481","n":"Parvatiya Steels Private Limited","o":"","s":"West Bengal","i":"1992-04-23","t":"Active","p":33100000},{"c":"U38706TN2009PLC115618","n":"Zephyrus Electricals Limited","o":"","s":"Tamil Nadu","i":"2009-01-01","t":"Strike Off","p":10300000},{"c":"U36166RJ1988PTC115755","n":"Jaldhara Infra (India) Private Limited","o":"","s":"Rajasthan","i":"1988-11-11","t":"Under Liquidation","p":2500000},{"c":"U97647KA2016PTC115892","n":"Quillon Healthcare Private Limited","o":"","s":"Karnataka","i":"2016-05-07","t":"Strike Off","p":1100000},{"c":"U42433UP1990PTC116029","n":"Orchidale Foods Private Limited","o":"Devgiri Software Pvt Ltd","s":"Uttar Pradesh","i":"1990-05-09","t":"Under Liquidation","p":8400000},{"c":"U97378DL2011PLC116166","n":"Parvatiya Infra Limited","o":"","s":"Delhi","i":"2011-07-10","t":"Active","p":16000000},{"c":"U52469TN2007PTC116303","n":"Devgiri Chemicals Private Limited","o":"Udayan Chemicals Pvt Ltd","s":"Tamil Nadu","i":"2007-07-28","t":"Active","p":24000000},{"c":"U37930UP2024PTC116440","n":"Orchidale Software Private Limited","o":"","s":"Uttar Pradesh","i":"2024-11-20","t":"Active","p":10600000},{"c":"U69598RJ2010PLC116577","n":"Parvatiya Infra Limited","o":"Lotusfield Packaging Limited","s":"Rajasthan","i":"2010-09-13","t":"Active","p":19000000},{"c":"U11129GJ2002PTC116714","n":"Orchidale Textiles Private Limited","o":"","s":"Gujarat","i":"2002-12-19","t":"Active","p":29300000},{"c":"U47294WB2019PTC116851","n":"Vasundhra Foods India Private Limited","o":"","s":"West Bengal","i":"2019-02-25","t":"Under Liquidation","p":38900000},{"c":"U99924WB1995PTC116988","n":"Devgiri Infra Private Limited","o":"Rangoliya Chemicals Pvt Ltd","s":"West Bengal","i":"1995-06-04","t":"Active","p":37500000},{"c":"U50278KA2022PLC117125","n":"Girnar Chemicals Limited","o":"","s":"Karnataka","i":"2022-03-01","t":"Active","p":28000000},{"c":"U29988TG1989PTC117262","n":"Girnar Healthcare Private Limited","o":"Tarangini Healthcare Pvt Ltd","s":"Telangana","i":"1989-05-06","t":"Active","p":43700000},{"c":"U14443RJ2010PLC117399","n":"Falconry Chemicals Limited","o":"","s":"Rajasthan","i":"2010-07-10","t":"Active","p":15500000},{"c":"U69439KL2013PTC117536","n":"Vasundhra Healthcare Private Limited","o":"","s":"Kerala","i":"2013-07-28","t":"Under Liquidation","p":20200000},{"c":"U98838TN2007PTC117673","n":"Manthan Agro Private Limited","o":"","s":"Tamil Nadu","i":"2007-02-06","t":"Amalgamated","p":14400000},{"c":"U85502WB1985PTC117810","n":"Parvatiya Textiles Private Limited","o":"","s":"West Bengal","i":"1985-07-04","t":"Active","p":12200000},{"c":"U94447TG1988PTC117947","n":"Everline Infra (India) Private Limited","o":"","s":"Telangana","i":"1988-02-10","t":"Active","p":46800000},{"c":"U70670WB2013PTC118084","n":"Quillon Textiles Private Limited","o":"","s":"West Bengal","i":"2013-08-02","t":"Active","p":38700000},{"c":"U62601MH2000PLC118221","n":"Devgiri Textiles India Limited","o":"","s":"Maharashtra","i":"2000-04-26","t":"Active","p":26800000},{"c":"U91605KA2002PTC118358","n":"Devgiri Logistics India Private Limited","o":"","s":"Karnataka","i":"2002-10-20","t":"Active","p":4400000},{"c":"U38150KA2014PTC118495","n":"Harbourly Steels Private Limited","o":"","s":"Karnataka","i":"2014-12-10","t":"Amalgamated","p":24800000},{"c":"U37990DL2004PTC118632","n":"Lotusfield Textiles Private Limited","o":"","s":"Delhi","i":"2004-11-15","t":"Amalgamated","p":33600000},{"c":"U47141KL1986PTC118769","n":"Zephyrus Trading Private Limited","o":"","s":"Kerala","i":"1986-09-20","t":"Strike Off","p":44200000},{"c":"U48159TN2008PTC118906","n":"Westbrooke Steels Private Limited","o":"","s":"Tamil Nadu","i":"2008-05-25","t":"Under Liquidation","p":41100000},{"c":"U26690KA2015PTC119043","n":"Manthan Software India Private Limited","o":"","s":"Karnataka","i":"2015-06-21","t":"Active","p":26300000},{"c":"U71546RJ2001PTC119180","n":"Harbourly Steels Private Limited","o":"","s":"Rajasthan","i":"2001-03-08","t":"Amalgamated","p":7800000},{"c":"U49748UP2014PTC119317","n":"Girnar Steels India Private Limited","o":"Vasundhra Textiles Private Limited","s":"Uttar Pradesh","i":"2014-08-19","t":"Strike Off","p":40100000},{"c":"U92234UP1995PLC119454","n":"Harbourly Healthcare India Limited","o":"","s":"Uttar Pradesh","i":"1995-07-26","t":"Active","p":28000000},{"c":"U48518UP2016PTC119591","n":"Manthan Foods India Private Limited","o":"","s":"Uttar Pradesh","i":"2016-01-22","t":"Active","p":700000},{"c":"U36884MH2011PTC119728","n":"Nilgirica Agro Private Limited","o":"","s":"Maharashtra","i":"2011-03-10","t":"Under Liquidation","p":39000000},{"c":"U55338UP1985PTC119865","n":"Udayan Electricals Private Limited","o":"","s":"Uttar Pradesh","i":"1985-03-01","t":"Active","p":27600000},{"c":"U86183KA1989PTC120002","n":"Falconry Healthcare India Private Limited","o":"","s":"Karnataka","i":"1989-12-20","t":"Active","p":8000000},{"c":"U63994GJ2001PTC120139","n":"Tarangini Chemicals (India) Private Limited","o":"","s":"Gujarat","i":"2001-07-15","t":"Active","p":31200000},{"c":"U41329DL1998PTC120276","n":"Tarangini Electricals Private Limited","o":"","s":"Delhi","i":"1998-09-05","t":"Active","p":29300000},{"c":"U98966KA1996PLC120413","n":"Yashodeep Chemicals Limited","o":"Parvatiya Healthcare Limited","s":"Karnataka","i":"1996-02-01","t":"Strike Off","p":35000000},{"c":"U51131TN2014PTC120550","n":"Devgiri Infra India Private Limited","o":"","s":"Tamil Nadu","i":"2014-05-09","t":"Under Liquidation","p":37800000},{"c":"U34244WB2018PTC120687","n":"Zephyrus Packaging India Private Limited","o":"","s":"West Bengal","i":"2018-10-07","t":"Active","p":26800000},{"c":"U33420WB1989PTC120824","n":"Westbrooke Textiles Private Limited","o":"","s":"West Bengal","i":"1989-12-26","t":"Active","p":6200000},{"c":"U73577KL2009PTC120961","n":"Tarangini Chemicals (India) Private Limited","o":"","s":"Kerala","i":"2009-04-28","t":"Active","p":19800000},{"c":"U42261UP1988PTC121098","n":"Everline Logistics Private Limited","o":"","s":"Uttar Pradesh","i":"1988-09-18","t":"Strike Off","p":9300000},{"c":"U42415TG2017PTC121235","n":"Westbrooke Packaging Private Limited","o":"","s":"Telangana","i":"2017-05-03","t":"Strike Off","p":28600000},{"c":"U69098MH2014PTC121372","n":"Rangoliya Chemicals Private Limited","o":"","s":"Maharashtra","i":"2014-10-01","t":"Active","p":19700000},{"c":"U22407TN1988PTC121509","n":"Devgiri Logistics Private Limited","o":"","s":"Tamil Nadu","i":"1988-09-04","t":"Strike Off","p":34900000},{"c":"U15596KL1997PTC121646","n":"Orchidale Infra Private Limited","o":"","s":"Kerala","i":"1997-06-08","t":"Active","p":20300000},{"c":"U53661WB1995PLC121783","n":"Harbourly Electricals India Limited","o":"","s":"West Bengal","i":"1995-11-01","t":"Active","p":3900000},{"c":"U42897KA2013PTC121920","n":"Falconry Logistics Private Limited","o":"","s":"Karnataka","i":"2013-08-28","t":"Active","p":24200000},{"c":"U70324KL1998PTC122057","n":"Manthan Infra Private Limited","o":"Quillon Trading Pvt Ltd","s":"Kerala","i":"1998-12-12","t":"Active","p":27200000},{"c":"U86838GJ2023PLC122194","n":"Kaveriya Foods Limited","o":"","s":"Gujarat","i":"2023-11-07","t":"Under Liquidation","p":14600000},{"c":"U97758MH2006PTC122331","n":"Devgiri Chemicals Private Limited","o":"","s":"Maharashtra","i":"2006-09-27","t":"Amalgamated","p":34400000},{"c":"U89543RJ2020PTC122468","n":"Nilgirica Electricals Private Limited","o":"Nilgirica Foods Private Limited","s":"Rajasthan","i":"2020-08-13","t":"Active","p":42900000},{"c":"U58154GJ2000PTC122605","n":"Lotusfield Electricals Private Limited","o":"","s":"Gujarat","i":"2000-09-27","t":"Under Liquidation","p":6900000},{"c":"U37376DL1997PTC122742","n":"Parvatiya Healthcare Private Limited","o":"","s":"Delhi","i":"1997-11-28","t":"Under Liquidation","p":17200000},{"c":"U82332DL2012PLC122879","n":"Yashodeep Infra India Limited","o":"","s":"Delhi","i":"2012-01-23","t":"Active","p":1600000},{"c":"U51297DL1992PTC123016","n":"Manthan Software India Private Limited","o":"","s":"Delhi","i":"1992-05-17","t":"Active","p":38600000},{"c":"U58233WB1995PTC123153","n":"Yashodeep Agro India Private Limited","o":"Rangoliya Packaging Private Limited","s":"West Bengal","i":"1995-08-23","t":"Strike Off","p":23900000},{"c":"U79644KL2024PLC123290","n":"Tarangini Foods Limited","o":"","s":"Kerala","i":"2024-11-15","t":"Strike Off","p":48700000},{"c":"U63509RJ2008PTC123427","n":"Aarohan Infra India Private Limited","o":"","s":"Rajasthan","i":"2008-06-17","t":"Strike Off","p":30000000},{"c":"U66670GJ2020PTC123564","n":"Jaldhara Infra India Private Limited","o":"","s":"Gujarat","i":"2020-06-02","t":"Strike Off","p":3400000},{"c":"U37212GJ2018PTC123701","n":"Vasundhra Infra (India) Private Limited","o":"","s":"Gujarat","i":"2018-06-27","t":"Strike Off","p":15900000},{"c":"U61216RJ2020PTC123838","n":"Udayan Packaging Private Limited","o":"","s":"Rajasthan","i":"2020-10-27","t":"Active","p":6800000},{"c":"U33306WB1994PTC123975","n":"Jaldhara Foods India Private Limited","o":"","s":"West Bengal","i":"1994-06-07","t":"Amalgamated","p":26300000},{"c":"U26090DL2003PTC124112","n":"Aarohan Foods Private Limited","o":"","s":"Delhi","i":"2003-08-10","t":"Under Liquidation","p":5000000},{"c":"U33442TG2006PLC124249","n":"Falconry Steels Limited","o":"","s":"Telangana","i":"2006-05-24","t":"Strike Off","p":36500000},{"c":"U94287MH2006PTC124386","n":"Orchidale Agro Private Limited","o":"","s":"Maharashtra","i":"2006-12-07","t":"Under Liquidation","p":2700000},{"c":"U29338KA2014PTC124523","n":"Zephyrus Healthcare India Private Limited","o":"","s":"Karnataka","i":"2014-09-15","t":"Active","p":36000000},{"c":"U62177TG1996PTC124660","n":"Aarohan Agro Private Limited","o":"","s":"Telangana","i":"1996-08-06","t":"Amalgamated","p":9400000},{"c":"U38073MH1994PTC124797","n":"Lotusfield Software Private Limited","o":"","s":"Maharashtra","i":"1994-09-20","t":"Active","p":3000000},{"c":"U32504WB1995PTC124934","n":"Parvatiya Infra Private Limited","o":"","s":"West Bengal","i":"1995-08-24","t":"Strike Off","p":38700000},{"c":"U84883GJ2013PLC125071","n":"Aarohan Agro Limited","o":"","s":"Gujarat","i":"2013-06-10","t":"Strike Off","p":21400000},{"c":"U10324KL2021PTC125208","n":"Vasundhra Software Private Limited","o":"","s":"Kerala","i":"2021-10-14","t":"Amalgamated","p":6000000},{"c":"U95995MH2011PTC125345","n":"Lotusfield Textiles India Private Limited","o":"","s":"Maharashtra","i":"2011-02-11","t":"Under Liquidation","p":49200000},{"c":"U57268TN2013PTC125482","n":"Nilgirica Infra Private Limited","o":"","s":"Tamil Nadu","i":"2013-02-18","t":"Active","p":30000000},{"c":"U87127GJ2011PTC125619","n":"Indrayani Trading Private Limited","o":"","s":"Gujarat","i":"2011-03-25","t":"Under Liquidation","p":25400000},{"c":"U36240MH2012PTC125756","n":"Manthan Logistics Private Limited","o":"","s":"Maharashtra","i":"2012-01-07","t":"Amalgamated","p":12900000},{"c":"U48034WB2011PTC125893","n":"Harbourly Chemicals India Private Limited","o":"","s":"West Bengal","i":"2011-10-10","t":"Active","p":29400000},{"c":"U18346GJ2013PTC126030","n":"Nilgirica Agro India Private Limited","o":"Jaldhara Healthcare Private Limited","s":"Gujarat","i":"2013-03-07","t":"Amalgamated","p":34600000},{"c":"U66016DL1992PTC126167","n":"Tarangini Textiles Private Limited","o":"","s":"Delhi","i":"1992-09-01","t":"Active","p":19800000},{"c":"U84112MH2011PTC126304","n":"Everline Software India Private Limited","o":"","s":"Maharashtra","i":"2011-11-04","t":"Active","p":12600000},{"c":"U26831RJ2022PTC126441","n":"Bluepeak Software India Private Limited","o":"","s":"Rajasthan","i":"2022-04-19","t":"Strike Off","p":3400000},{"c":"U90022DL2017PTC126578","n":"Lotusfield Healthcare Private Limited","o":"","s":"Delhi","i":"2017-12-07","t":"Strike Off","p":39200000},{"c":"U20269DL1985PTC126715","n":"Yashodeep Agro Private Limited","o":"","s":"Delhi","i":"1985-12-15","t":"Active","p":46700000},{"c":"U26088TG2021PTC126852","n":"Bluepeak Healthcare Private Limited","o":"Everline Steels Private Limited","s":"Telangana","i":"2021-01-07","t":"Active","p":15800000},{"c":"U80135RJ2020PTC126989","n":"Sahyadriya Trading Private Limited","o":"","s":"Rajasthan","i":"2020-09-17","t":"Amalgamated","p":17800000},{"c":"U23730KA2011PTC127126","n":"Devgiri Healthcare India Private Limited","o":"","s":"Karnataka","i":"2011-02-04","t":"Strike Off","p":13900000},{"c":"U99784MH2000PTC127263","n":"Yashodeep Chemicals India Private Limited","o":"","s":"Maharashtra","i":"2000-01-25","t":"Under Liquidation","p":33600000},{"c":"U62781DL1993PTC127400","n":"Rangoliya Logistics Private Limited","o":"","s":"Delhi","i":"1993-10-02","t":"Active","p":37400000},{"c":"U88242GJ1997PTC127537","n":"Yashodeep Packaging Private Limited","o":"","s":"Gujarat","i":"1997-10-19","t":"Active","p":22800000},{"c":"U50539TG2009PTC127674","n":"Rangoliya Healthcare India Private Limited","o":"","s":"Telangana","i":"2009-04-20","t":"Under Liquidation","p":4500000},{"c":"U96072WB1993PTC127811","n":"Westbrooke Infra Private Limited","o":"","s":"West Bengal","i":"1993-05-13","t":"Active","p":45000000},{"c":"U24017WB2005PTC127948","n":"Jaldhara Trading Private Limited","o":"Indrayani Healthcare Private Limited","s":"West Bengal","i":"2005-06-16","t":"Active","p":33700000},{"c":"U24501GJ2001PTC128085","n":"Parvatiya Foods India Private Limited","o":"","s":"Gujarat","i":"2001-11-26","t":"Active","p":40500000},{"c":"U49277UP1986PTC128222","n":"Sahyadriya Infra India Private Limited","o":"","s":"Uttar Pradesh","i":"1986-07-23","t":"Active","p":19700000},{"c":"U90388TN1995PTC128359","n":"Indrayani Agro Private Limited","o":"","s":"Tamil Nadu","i":"1995-07-19","t":"Active","p":38600000},{"c":"U97771WB2000PTC128496","n":"Bluepeak Trading Private Limited","o":"","s":"West Bengal","i":"2000-01-10","t":"Under Liquidation","p":12200000},{"c":"U15982MH2003PTC128633","n":"Devgiri Trading Private Limited","o":"","s":"Maharashtra","i":"2003-04-15","t":"Under Liquidation","p":21200000},{"c":"U23979UP2017PTC128770","n":"Indrayani Healthcare India Private Limited","o":"","s":"Uttar Pradesh","i":"2017-03-11","t":"Amalgamated","p":27200000},{"c":"U69587KA1997PTC128907","n":"Girnar Chemicals India Private Limited","o":"","s":"Karnataka","i":"1997-12-15","t":"Active","p":37700000},{"c":"U97471DL1989PTC129044","n":"Kaveriya Packaging India Private Limited","o":"","s":"Delhi","i":"1989-02-20","t":"Under Liquidation","p":26200000},{"c":"U93599UP2012PTC129181","n":"Orchidale Electricals Private Limited","o":"","s":"Uttar Pradesh","i":"2012-04-19","t":"Strike Off","p":19500000},{"c":"U19826UP2022PTC129318","n":"Aarohan Logistics Private Limited","o":"Westbrooke Healthcare Private Limited","s":"Uttar Pradesh","i":"2022-07-18","t":"Amalgamated","p":200000},{"c":"U17727GJ1991PTC129455","n":"Indrayani Textiles Private Limited","o":"","s":"Gujarat","i":"1991-04-12","t":"Active","p":7400000},{"c":"U50182KA1985PTC129592","n":"Kaveriya Trading Private Limited","o":"","s":"Karnataka","i":"1985-04-04","t":"Strike Off","p":14300000},{"c":"U73435TN2002PTC129729","n":"Bluepeak Foods Private Limited","o":"","s":"Tamil Nadu","i":"2002-03-11","t":"Active","p":27400000},{"c":"U60537GJ1991PTC129866","n":"Sahyadriya Packaging India Private Limited","o":"","s":"Gujarat","i":"1991-01-04","t":"Strike Off","p":37500000},{"c":"U35784DL2016PTC130003","n":"Quillon Agro Private Limited","o":"","s":"Delhi","i":"2016-06-15","t":"Under Liquidation","p":20600000},{"c":"U94503KA2024PTC130140","n":"Zephyrus Healthcare Private Limited","o":"","s":"Karnataka","i":"2024-12-16","t":"Active","p":41000000},{"c":"U56060KL2000PTC130277","n":"Manthan Textiles India Private Limited","o":"","s":"Kerala","i":"2000-01-02","t":"Amalgamated","p":21100000},{"c":"U32060KA1993PTC130414","n":"Parvatiya Trading Private Limited","o":"","s":"Karnataka","i":"1993-05-17","t":"Strike Off","p":4000000},{"c":"U11134TN2000PTC130551","n":"Westbrooke Textiles Private Limited","o":"Quillon Packaging Pvt Ltd","s":"Tamil Nadu","i":"2000-05-18","t":"Active","p":21100000},{"c":"U26723RJ1993PLC130688","n":"Indrayani Chemicals India Limited","o":"","s":"Rajasthan","i":"1993-03-06","t":"Amalgamated","p":29800000},{"c":"U29132KA2018PTC130825","n":"Vasundhra Electricals India Private Limited","o":"","s":"Karnataka","i":"2018-02-28","t":"Active","p":48600000},{"c":"U13967KL2020PTC130962","n":"Indrayani Electricals India Private Limited","o":"","s":"Kerala","i":"2020-11-17","t":"Active","p":13100000},{"c":"U71977RJ1991PTC131099","n":"Indrayani Trading Private Limited","o":"","s":"Rajasthan","i":"1991-03-12","t":"Under Liquidation","p":15300000},{"c":"U42179MH2013PTC131236","n":"Sahyadriya Steels Private Limited","o":"","s":"Maharashtra","i":"2013-06-08","t":"Strike Off","p":43800000},{"c":"U59778KL1992PTC131373","n":"Udayan Chemicals Private Limited","o":"","s":"Kerala","i":"1992-05-24","t":"Amalgamated","p":49900000},{"c":"U59293TG2008PTC131510","n":"Quillon Steels India Private Limited","o":"","s":"Telangana","i":"2008-09-07","t":"Active","p":29300000},{"c":"U92931MH1996PTC131647","n":"Vasundhra Packaging Private Limited","o":"","s":"Maharashtra","i":"1996-02-17","t":"Active","p":18900000},{"c":"U87799RJ2020PLC131784","n":"Girnar Steels Limited","o":"","s":"Rajasthan","i":"2020-12-11","t":"Strike Off","p":4900000},{"c":"U27176KA1989PTC131921","n":"Girnar Textiles India Private Limited","o":"","s":"Karnataka","i":"1989-08-20","t":"Active","p":39300000},{"c":"U68183UP1994PTC132058","n":"Jaldhara Healthcare Private Limited","o":"Indrayani Trading Pvt Ltd","s":"Uttar Pradesh","i":"1994-07-07","t":"Active","p":35600000},{"c":"U16838UP1988PTC132195","n":"Quillon Infra Private Limited","o":"","s":"Uttar Pradesh","i":"1988-12-17","t":"Amalgamated","p":8300000},{"c":"U15437KA2015PLC132332","n":"Everline Steels Limited","o":"","s":"Karnataka","i":"2015-03-21","t":"Under Liquidation","p":2900000},{"c":"U70026RJ2018PTC132469","n":"Manthan Trading India Private Limited","o":"","s":"Rajasthan","i":"2018-03-18","t":"Active","p":28900000},{"c":"U30342KA2021PTC132606","n":"Harbourly Chemicals India Private Limited","o":"Jaldhara Software Private Limited","s":"Karnataka","i":"2021-04-08","t":"Active","p":32400000},{"c":"U21607TG1997PTC132743","n":"Parvatiya Packaging Private Limited","o":"","s":"Telangana","i":"1997-10-23","t":"Under Liquidation","p":47700000},{"c":"U14877WB2011PTC132880","n":"Everline Electricals India Private Limited","o":"","s":"West Bengal","i":"2011-02-05","t":"Amalgamated","p":27500000},{"c":"U11172GJ2007PLC133017","n":"Jaldhara Packaging India Limited","o":"","s":"Gujarat","i":"2007-01-27","t":"Active","p":3100000},{"c":"U93600GJ1999PTC133154","n":"Devgiri Textiles Private Limited","o":"","s":"Gujarat","i":"1999-04-25","t":"Amalgamated","p":25500000},{"c":"U24354DL2019PTC133291","n":"Vasundhra Chemicals Private Limited","o":"","s":"Delhi","i":"2019-01-15","t":"Active","p":41000000},{"c":"U15661DL1994PTC133428","n":"Orchidale Infra Private Limited","o":"","s":"Delhi","i":"1994-06-17","t":"Strike Off","p":5300000},{"c":"U27749GJ2000PTC133565","n":"Aarohan Software Private Limited","o":"Udayan Agro Private Limited","s":"Gujarat","i":"2000-11-13","t":"Strike Off","p":10900000},{"c":"U48354KA2018PTC133702","n":"Lotusfield Packaging Private Limited","o":"","s":"Karnataka","i":"2018-04-01","t":"Active","p":6200000},{"c":"U51717DL2009PTC133839","n":"Jaldhara Agro India Private Limited","o":"","s":"Delhi","i":"2009-05-10","t":"Active","p":29400000},{"c":"U86918MH2013PTC133976","n":"Jaldhara Agro Private Limited","o":"","s":"Maharashtra","i":"2013-05-11","t":"Under Liquidation","p":27500000},{"c":"U17533GJ2012PLC134113","n":"Yashodeep Packaging Limited","o":"","s":"Gujarat","i":"2012-09-25","t":"Active","p":12800000},{"c":"U94425RJ1996PTC134250","n":"Jaldhara Infra Private Limited","o":"","s":"Rajasthan","i":"1996-02-07","t":"Under Liquidation","p":24700000},{"c":"U27588WB2018PTC134387","n":"Kaveriya Chemicals Private Limited","o":"","s":"West Bengal","i":"2018-09-04","t":"Active","p":8900000},{"c":"U25695RJ1996PTC134524","n":"Manthan Healthcare Private Limited","o":"","s":"Rajasthan","i":"1996-12-19","t":"Active","p":7400000},{"c":"U32248DL2004PLC134661","n":"Devgiri Trading Limited","o":"","s":"Delhi","i":"2004-06-24","t":"Active","p":24100000},{"c":"U38652MH2013PTC134798","n":"Parvatiya Textiles India Private Limited","o":"","s":"Maharashtra","i":"2013-10-26","t":"Strike Off","p":200000},{"c":"U77445KL2011PTC134935","n":"Parvatiya Trading Private Limited","o":"","s":"Kerala","i":"2011-10-19","t":"Amalgamated","p":24300000},{"c":"U87942KA2007PLC135072","n":"Harbourly Textiles India Limited","o":"","s":"Karnataka","i":"2007-05-12","t":"Active","p":5300000},{"c":"U12898WB2018PTC135209","n":"Girnar Agro India Private Limited","o":"","s":"West Bengal","i":"2018-09-02","t":"Active","p":34100000},{"c":"U35128RJ1992PTC135346","n":"Jaldhara Infra Private Limited","o":"","s":"Rajasthan","i":"1992-11-05","t":"Active","p":35400000},{"c":"U67246MH2007PTC135483","n":"Aarohan Agro Private Limited","o":"","s":"Maharashtra","i":"2007-06-20","t":"Active","p":13900000},{"c":"U70639DL1991PTC135620","n":"Kaveriya Chemicals India Private Limited","o":"","s":"Delhi","i":"1991-06-21","t":"Under Liquidation","p":19800000},{"c":"U90039GJ1989PTC135757","n":"Kaveriya Software Private Limited","o":"","s":"Gujarat","i":"1989-03-18","t":"Amalgamated","p":23100000},{"c":"U17167UP2001PTC135894","n":"Tarangini Packaging Private Limited","o":"","s":"Uttar Pradesh","i":"2001-10-25","t":"Amalgamated","p":1400000},{"c":"U58578KA1989PTC136031","n":"Devgiri Software Private Limited","o":"","s":"Karnataka","i":"1989-09-02","t":"Under Liquidation","p":39300000},{"c":"U13933MH1991PLC136168","n":"Harbourly Logistics Limited","o":"","s":"Maharashtra","i":"1991-06-14","t":"Amalgamated","p":2800000},{"c":"U27117GJ2000PLC136305","n":"Everline Packaging India Limited","o":"","s":"Gujarat","i":"2000-06-09","t":"Active","p":48600000},{"c":"U64181TN2000PTC136442","n":"Orchidale Agro Private Limited","o":"","s":"Tamil Nadu","i":"2000-10-01","t":"Strike Off","p":21100000},{"c":"U98761KA1993PTC136579","n":"Rangoliya Logistics Private Limited","o":"","s":"Karnataka","i":"1993-01-09","t":"Under Liquidation","p":17000000},{"c":"U20733UP1987PTC136716","n":"Quillon Agro Private Limited","o":"","s":"Uttar Pradesh","i":"1987-07-21","t":"Under Liquidation","p":12500000},{"c":"U83523UP2008PTC136853","n":"Devgiri Agro Private Limited","o":"","s":"Uttar Pradesh","i":"2008-05-25","t":"Active","p":1500000},{"c":"U36867UP2001PLC136990","n":"Udayan Healthcare Limited","o":"","s":"Uttar Pradesh","i":"2001-07-06","t":"Active","p":4000000},{"c":"U30482KA1988PTC137127","n":"Zephyrus Software Private Limited","o":"","s":"Karnataka","i":"1988-02-06","t":"Amalgamated","p":3300000},{"c":"U90804TG1989PTC137264","n":"Everline Chemicals Private Limited","o":"","s":"Telangana","i":"1989-06-14","t":"Active","p":200000},{"c":"U96628UP2019PTC137401","n":"Quillon Steels India Private Limited","o":"","s":"Uttar Pradesh","i":"2019-09-20","t":"Under Liquidation","p":5100000},{"c":"U96459MH2012PTC137538","n":"Zephyrus Infra Private Limited","o":"","s":"Maharashtra","i":"2012-01-10","t":"Active","p":1600000},{"c":"U10105KL2018PLC137675","n":"Manthan Logistics Limited","o":"","s":"Kerala","i":"2018-02-17","t":"Amalgamated","p":30300000},{"c":"U80695UP2020PTC137812","n":"Quillon Chemicals Private Limited","o":"Tarangini Software Pvt Ltd","s":"Uttar Pradesh","i":"2020-11-03","t":"Active","p":400000},{"c":"U37497DL2000PTC137949","n":"Lotusfield Chemicals India Private Limited","o":"Parvatiya Packaging Private Limited","s":"Delhi","i":"2000-12-06","t":"Under Liquidation","p":15200000},{"c":"U73134KA1985PLC138086","n":"Indrayani Logistics Limited","o":"","s":"Karnataka","i":"1985-01-20","t":"Under Liquidation","p":18700000},{"c":"U68150GJ2015PTC138223","n":"Aarohan Electricals India Private Limited","o":"","s":"Gujarat","i":"2015-09-05","t":"Active","p":15000000},{"c":"U86163MH2022PTC138360","n":"Falconry Packaging Private Limited","o":"","s":"Maharashtra","i":"2022-03-27","t":"Active","p":36900000},{"c":"U18229DL2008PLC138497","n":"Lotusfield Trading India Limited","o":"","s":"Delhi","i":"2008-03-12","t":"Active","p":300000},{"c":"U25734RJ2017PTC138634","n":"Kaveriya Textiles Private Limited","o":"","s":"Rajasthan","i":"2017-02-19","t":"Active","p":10100000},{"c":"U53453DL2009PTC138771","n":"Lotusfield Logistics India Private Limited","o":"","s":"Delhi","i":"2009-10-17","t":"Amalgamated","p":31800000},{"c":"U71451TN2007PTC138908","n":"Vasundhra Steels Private Limited","o":"","s":"Tamil Nadu","i":"2007-01-12","t":"Active","p":28200000},{"c":"U17836GJ2005PTC139045","n":"Harbourly Software Private Limited","o":"","s":"Gujarat","i":"2005-01-11","t":"Active","p":31800000},{"c":"U53223KL1998PTC139182","n":"Girnar Software Private Limited","o":"","s":"Kerala","i":"1998-12-23","t":"Strike Off","p":11500000},{"c":"U63063RJ2001PTC139319","n":"Tarangini Software Private Limited","o":"","s":"Rajasthan","i":"2001-11-25","t":"Strike Off","p":12300000},{"c":"U56965RJ2019PTC139456","n":"Bluepeak Textiles Private Limited","o":"Udayan Textiles Private Limited","s":"Rajasthan","i":"2019-11-04","t":"Active","p":36100000},{"c":"U54287WB1991PTC139593","n":"Indrayani Electricals Private Limited","o":"","s":"West Bengal","i":"1991-08-01","t":"Active","p":23400000},{"c":"U23400KL1986PTC139730","n":"Westbrooke Packaging Private Limited","o":"","s":"Kerala","i":"1986-10-27","t":"Active","p":24600000},{"c":"U58638TG1987PTC139867","n":"Sahyadriya Foods Private Limited","o":"Kaveriya Chemicals Private Limited","s":"Telangana","i":"1987-03-08","t":"Strike Off","p":33500000},{"c":"U49872DL1994PTC140004","n":"Falconry Logistics India Private Limited","o":"Girnar Chemicals Private Limited","s":"Delhi","i":"1994-06-28","t":"Active","p":43500000},{"c":"U21066DL2008PTC140141","n":"Bluepeak Steels India Private Limited","o":"","s":"Delhi","i":"2008-07-17","t":"Under Liquidation","p":48300000},{"c":"U42886WB2002PTC140278","n":"Chandika Packaging India Private Limited","o":"","s":"West Bengal","i":"2002-11-19","t":"Under Liquidation","p":48700000},{"c":"U59791RJ2022PTC140415","n":"Parvatiya Software Private Limited","o":"","s":"Rajasthan","i":"2022-06-09","t":"Active","p":36000000},{"c":"U54469UP2010PTC140552","n":"Manthan Electricals India Private Limited","o":"","s":"Uttar Pradesh","i":"2010-11-24","t":"Under Liquidation","p":41200000},{"c":"U85016WB1997PTC140689","n":"Devgiri Packaging Private Limited","o":"","s":"West Bengal","i":"1997-10-02","t":"Strike Off","p":15000000},{"c":"U20628UP2023PTC140826","n":"Quillon Electricals Private Limited","o":"","s":"Uttar Pradesh","i":"2023-01-08","t":"Under Liquidation","p":10400000},{"c":"U81354KA2004PTC140963","n":"Lotusfield Packaging Private Limited","o":"","s":"Karnataka","i":"2004-06-25","t":"Amalgamated","p":44000000},{"c":"U30258TG2003PTC141100","n":"Girnar Foods India Private Limited","o":"","s":"Telangana","i":"2003-08-17","t":"Active","p":28700000},{"c":"U18004TN2023PTC141237","n":"Girnar Infra Private Limited","o":"","s":"Tamil Nadu","i":"2023-04-02","t":"Under Liquidation","p":14400000},{"c":"U92869KA2004PTC141374","n":"Everline Steels India Private Limited","o":"","s":"Karnataka","i":"2004-03-24","t":"Active","p":24400000},{"c":"U27698TG2006PTC141511","n":"Chandika Agro Private Limited","o":"Everline Trading Pvt Ltd","s":"Telangana","i":"2006-07-26","t":"Under Liquidation","p":6500000},{"c":"U88284RJ2019PTC141648","n":"Quillon Chemicals Private Limited","o":"","s":"Rajasthan","i":"2019-04-13","t":"Under Liquidation","p":23300000},{"c":"U43669UP1991PTC141785","n":"Everline Chemicals Private Limited","o":"","s":"Uttar Pradesh","i":"1991-01-23","t":"Amalgamated","p":40600000},{"c":"U17190UP2011PTC141922","n":"Orchidale Infra India Private Limited","o":"","s":"Uttar Pradesh","i":"2011-04-20","t":"Active","p":18600000},{"c":"U85430KL1987PTC142059","n":"Indrayani Healthcare Private Limited","o":"Quillon Textiles Private Limited","s":"Kerala","i":"1987-12-19","t":"Amalgamated","p":3000000},{"c":"U49853GJ1988PTC142196","n":"Bluepeak Packaging India Private Limited","o":"Rangoliya Steels Private Limited","s":"Gujarat","i":"1988-05-17","t":"Active","p":24000000},{"c":"U66525TN1999PTC142333","n":"Jaldhara Textiles Private Limited","o":"","s":"Tamil Nadu","i":"1999-02-20","t":"Active","p":46100000},{"c":"U60724RJ2023PTC142470","n":"Kaveriya Logistics Private Limited","o":"Manthan Infra Private Limited","s":"Rajasthan","i":"2023-05-23","t":"Amalgamated","p":40700000},{"c":"U23387TN1996PLC142607","n":"Falconry Trading Limited","o":"","s":"Tamil Nadu","i":"1996-01-15","t":"Active","p":1900000},{"c":"U91028WB2016PTC142744","n":"Tarangini Textiles Private Limited","o":"","s":"West Bengal","i":"2016-01-27","t":"Active","p":19000000},{"c":"U44194RJ1995PTC142881","n":"Jaldhara Healthcare Private Limited","o":"","s":"Rajasthan","i":"1995-11-25","t":"Active","p":18000000},{"c":"U99803WB2021PTC143018","n":"Quillon Software Private Limited","o":"","s":"West Bengal","i":"2021-03-14","t":"Active","p":24100000},{"c":"U33701WB2020PTC143155","n":"Udayan Electricals Private Limited","o":"","s":"West Bengal","i":"2020-09-18","t":"Active","p":24400000},{"c":"U54976MH1996PTC143292","n":"Quillon Packaging Private Limited","o":"","s":"Maharashtra","i":"1996-01-27","t":"Active","p":29100000},{"c":"U19835RJ2017PTC143429","n":"Indrayani Agro India Private Limited","o":"","s":"Rajasthan","i":"2017-02-18","t":"Amalgamated","p":6900000},{"c":"U33615TN2016PTC143566","n":"Zephyrus Foods Private Limited","o":"","s":"Tamil Nadu","i":"2016-01-07","t":"Active","p":43700000},{"c":"U61927WB1987PTC143703","n":"Sahyadriya Foods Private Limited","o":"","s":"West Bengal","i":"1987-06-18","t":"Strike Off","p":2500000},{"c":"U83575UP2009PTC143840","n":"Kaveriya Chemicals Private Limited","o":"","s":"Uttar Pradesh","i":"2009-12-08","t":"Active","p":14500000},{"c":"U52047DL1997PTC143977","n":"Manthan Chemicals Private Limited","o":"","s":"Delhi","i":"1997-07-25","t":"Active","p":18600000},{"c":"U59649WB2003PTC144114","n":"Tarangini Healthcare Private Limited","o":"","s":"West Bengal","i":"2003-02-17","t":"Strike Off","p":42900000},{"c":"U72894GJ2012PTC144251","n":"Devgiri Trading India Private Limited","o":"","s":"Gujarat","i":"2012-09-21","t":"Strike Off","p":21000000},{"c":"U90728UP2015PTC144388","n":"Tarangini Packaging Private Limited","o":"","s":"Uttar Pradesh","i":"2015-10-08","t":"Active","p":10700000},{"c":"U32625GJ1999PTC144525","n":"Rangoliya Textiles Private Limited","o":"","s":"Gujarat","i":"1999-06-10","t":"Strike Off","p":37400000},{"c":"U48920KL2017PTC144662","n":"Jaldhara Textiles Private Limited","o":"","s":"Kerala","i":"2017-10-25","t":"Active","p":2300000},{"c":"U57465KA2014PTC144799","n":"Lotusfield Chemicals Private Limited","o":"","s":"Karnataka","i":"2014-04-21","t":"Active","p":40500000},{"c":"U30110DL2009PTC144936","n":"Zephyrus Steels Private Limited","o":"","s":"Delhi","i":"2009-04-23","t":"Active","p":13800000},{"c":"U96644TG2011PLC145073","n":"Girnar Trading Limited","o":"Indrayani Steels Limited","s":"Telangana","i":"2011-12-14","t":"Active","p":800000},{"c":"U78609RJ2019PTC145210","n":"Harbourly Electricals Private Limited","o":"","s":"Rajasthan","i":"2019-09-22","t":"Active","p":15100000},{"c":"U23343WB1989PTC145347","n":"Orchidale Software Private Limited","o":"","s":"West Bengal","i":"1989-05-24","t":"Under Liquidation","p":12500000},{"c":"U72470TG1995PTC145484","n":"Aarohan Electricals India Private Limited","o":"","s":"Telangana","i":"1995-06-02","t":"Amalgamated","p":34100000},{"c":"U46621GJ2024PTC145621","n":"Lotusfield Packaging India Private Limited","o":"Jaldhara Textiles Private Limited","s":"Gujarat","i":"2024-06-18","t":"Active","p":21600000},{"c":"U18067UP2010PTC145758","n":"Quillon Steels Private Limited","o":"","s":"Uttar Pradesh","i":"2010-09-25","t":"Active","p":38300000},{"c":"U69669GJ2023PTC145895","n":"Westbrooke Packaging Private Limited","o":"","s":"Gujarat","i":"2023-04-07","t":"Active","p":12400000},{"c":"U64897UP1993PTC146032","n":"Vasundhra Logistics India Private Limited","o":"","s":"Uttar Pradesh","i":"1993-02-09","t":"Strike Off","p":7100000},{"c":"U37637KL1990PTC146169","n":"Orchidale Packaging Private Limited","o":"","s":"Kerala","i":"1990-06-16","t":"Under Liquidation","p":47300000},{"c":"U84345TG1997PLC146306","n":"Girnar Trading India Limited","o":"","s":"Telangana","i":"1997-03-24","t":"Active","p":11800000},{"c":"U77062UP1999PTC146443","n":"Vasundhra Infra Private Limited","o":"","s":"Uttar Pradesh","i":"1999-02-03","t":"Active","p":24600000},{"c":"U27372DL2018PTC146580","n":"Rangoliya Healthcare Private Limited","o":"","s":"Delhi","i":"2018-12-10","t":"Under Liquidation","p":28600000},{"c":"U26741RJ2019PTC146717","n":"Girnar Packaging India Private Limited","o":"","s":"Rajasthan","i":"2019-11-08","t":"Amalgamated","p":33700000},{"c":"U43122DL1989PTC146854","n":"Everline Agro India Private Limited","o":"","s":"Delhi","i":"1989-01-07","t":"Active","p":44200000},{"c":"U66355MH2003PTC146991","n":"Zephyrus Trading India Private Limited","o":"Devgiri Electricals Private Limited","s":"Maharashtra","i":"2003-05-18","t":"Under Liquidation","p":31500000},{"c":"U10886GJ2013PTC147128","n":"Kaveriya Chemicals India Private Limited","o":"","s":"Gujarat","i":"2013-01-03","t":"Active","p":41100000},{"c":"U18082TG1996PTC147265","n":"Harbourly Logistics Private Limited","o":"","s":"Telangana","i":"1996-07-16","t":"Active","p":39800000},{"c":"U62560GJ2000PTC147402","n":"Parvatiya Healthcare Private Limited","o":"","s":"Gujarat","i":"2000-07-21","t":"Strike Off","p":26700000},{"c":"U64626RJ1994PTC147539","n":"Manthan Electricals Private Limited","o":"","s":"Rajasthan","i":"1994-12-20","t":"Active","p":21900000},{"c":"U77309DL1993PLC147676","n":"Tarangini Chemicals Limited","o":"","s":"Delhi","i":"1993-12-01","t":"Active","p":6800000},{"c":"U10578RJ2006PTC147813","n":"Manthan Logistics Private Limited","o":"","s":"Rajasthan","i":"2006-11-19","t":"Active","p":14600000},{"c":"U80127TN2004PTC147950","n":"Indrayani Software Private Limited","o":"","s":"Tamil Nadu","i":"2004-10-17","t":"Active","p":2500000},{"c":"U42962DL1987PTC148087","n":"Harbourly Chemicals Private Limited","o":"","s":"Delhi","i":"1987-11-16","t":"Active","p":300000},{"c":"U93335MH1997PTC148224","n":"Yashodeep Steels Private Limited","o":"","s":"Maharashtra","i":"1997-07-16","t":"Strike Off","p":800000},{"c":"U35214WB2011PLC148361","n":"Udayan Chemicals India Limited","o":"","s":"West Bengal","i":"2011-08-07","t":"Active","p":36500000},{"c":"U84331KA1987PTC148498","n":"Nilgirica Foods Private Limited","o":"","s":"Karnataka","i":"1987-09-06","t":"Strike Off","p":40900000},{"c":"U28442KL2011PTC148635","n":"Falconry Logistics India Private Limited","o":"","s":"Kerala","i":"2011-11-22","t":"Active","p":29900000},{"c":"U77904TG2017PTC148772","n":"Sahyadriya Healthcare Private Limited","o":"","s":"Telangana","i":"2017-06-06","t":"Active","p":23300000},{"c":"U93119GJ2020PTC148909","n":"Zephyrus Healthcare India Private Limited","o":"","s":"Gujarat","i":"2020-08-04","t":"Active","p":11400000},{"c":"U99851RJ1985PTC149046","n":"Parvatiya Electricals Private Limited","o":"","s":"Rajasthan","i":"1985-11-16","t":"Under Liquidation","p":35700000},{"c":"U68826DL1998PTC149183","n":"Chandika Trading Private Limited","o":"","s":"Delhi","i":"1998-02-07","t":"Active","p":21100000},{"c":"U29561TG2021PTC149320","n":"Everline Software India Private Limited","o":"","s":"Telangana","i":"2021-01-15","t":"Under Liquidation","p":40500000},{"c":"U34473GJ1999PLC149457","n":"Sahyadriya Foods India Limited","o":"","s":"Gujarat","i":"1999-03-23","t":"Active","p":41800000},{"c":"U42714GJ2022PTC149594","n":"Westbrooke Textiles India Private Limited","o":"","s":"Gujarat","i":"2022-04-16","t":"Active","p":15200000},{"c":"U66126DL1989PTC149731","n":"Quillon Packaging India Private Limited","o":"","s":"Delhi","i":"1989-03-06","t":"Strike Off","p":39800000},{"c":"U60065GJ2012PTC149868","n":"Udayan Packaging Private Limited","o":"Lotusfield Healthcare Pvt Ltd","s":"Gujarat","i":"2012-02-28","t":"Under Liquidation","p":30100000},{"c":"U22249TG2009PTC150005","n":"Everline Packaging Private Limited","o":"Vasundhra Agro Pvt Ltd","s":"Telangana","i":"2009-04-02","t":"Under Liquidation","p":48900000},{"c":"U59258KL1999PTC150142","n":"Yashodeep Electricals India Private Limited","o":"","s":"Kerala","i":"1999-11-06","t":"Active","p":13800000},{"c":"U58912MH2009PLC150279","n":"Harbourly Agro India Limited","o":"","s":"Maharashtra","i":"2009-06-28","t":"Amalgamated","p":34500000},{"c":"U30070KA2021PLC150416","n":"Rangoliya Foods Limited","o":"","s":"Karnataka","i":"2021-10-27","t":"Amalgamated","p":43300000},{"c":"U99128UP1986PTC150553","n":"Devgiri Chemicals Private Limited","o":"","s":"Uttar Pradesh","i":"1986-08-08","t":"Under Liquidation","p":45100000},{"c":"U20298TN2003PTC150690","n":"Bluepeak Infra India Private Limited","o":"","s":"Tamil Nadu","i":"2003-10-21","t":"Active","p":43800000},{"c":"U15686MH2006PTC150827","n":"Orchidale Steels India Private Limited","o":"Sahyadriya Software Private Limited","s":"Maharashtra","i":"2006-07-12","t":"Active","p":25100000},{"c":"U65809MH2001PTC150964","n":"Devgiri Healthcare Private Limited","o":"","s":"Maharashtra","i":"2001-09-15","t":"Active","p":27600000},{"c":"U53987GJ2022PTC151101","n":"Devgiri Agro India Private Limited","o":"Nilgirica Healthcare Private Limited","s":"Gujarat","i":"2022-03-15","t":"Under Liquidation","p":34300000},{"c":"U49057GJ2016PTC151238","n":"Orchidale Steels Private Limited","o":"","s":"Gujarat","i":"2016-03-17","t":"Active","p":33700000},{"c":"U51533UP2022PTC151375","n":"Everline Software India Private Limited","o":"","s":"Uttar Pradesh","i":"2022-09-18","t":"Active","p":18800000},{"c":"U94351WB2023PLC151512","n":"Vasundhra Software Limited","o":"","s":"West Bengal","i":"2023-07-22","t":"Strike Off","p":23900000},{"c":"U55060GJ1987PTC151649","n":"Everline Agro Private Limited","o":"Manthan Agro Pvt Ltd","s":"Gujarat","i":"1987-11-18","t":"Strike Off","p":30400000},{"c":"U51316GJ2005PLC151786","n":"Harbourly Electricals Limited","o":"","s":"Gujarat","i":"2005-12-04","t":"Active","p":29600000},{"c":"U24343UP2014PTC151923","n":"Parvatiya Packaging Private Limited","o":"","s":"Uttar Pradesh","i":"2014-08-14","t":"Active","p":15100000},{"c":"U51307DL2011PTC152060","n":"Vasundhra Healthcare India Private Limited","o":"","s":"Delhi","i":"2011-04-25","t":"Amalgamated","p":42200000},{"c":"U77027GJ2009PTC152197","n":"Yashodeep Foods India Private Limited","o":"","s":"Gujarat","i":"2009-02-28","t":"Amalgamated","p":4900000},{"c":"U77644KL2022PTC152334","n":"Udayan Healthcare Private Limited","o":"","s":"Kerala","i":"2022-12-17","t":"Active","p":12000000},{"c":"U86370TN2015PTC152471","n":"Yashodeep Foods India Private Limited","o":"Aarohan Foods Pvt Ltd","s":"Tamil Nadu","i":"2015-08-07","t":"Active","p":6000000},{"c":"U70824RJ1986PTC152608","n":"Vasundhra Electricals Private Limited","o":"","s":"Rajasthan","i":"1986-05-04","t":"Active","p":26700000},{"c":"U54185TN2012PLC152745","n":"Yashodeep Agro Limited","o":"","s":"Tamil Nadu","i":"2012-10-17","t":"Active","p":500000},{"c":"U40377MH1996PTC152882","n":"Tarangini Packaging Private Limited","o":"","s":"Maharashtra","i":"1996-12-27","t":"Active","p":18000000},{"c":"U72647TN2003PTC153019","n":"Quillon Trading Private Limited","o":"","s":"Tamil Nadu","i":"2003-01-24","t":"Under Liquidation","p":11300000},{"c":"U75793GJ2012PTC153156","n":"Orchidale Steels Private Limited","o":"","s":"Gujarat","i":"2012-06-18","t":"Amalgamated","p":41300000},{"c":"U63232DL2013PTC153293","n":"Kaveriya Electricals Private Limited","o":"Orchidale Logistics Pvt Ltd","s":"Delhi","i":"2013-09-19","t":"Under Liquidation","p":7400000},{"c":"U45725KA2023PLC153430","n":"Jaldhara Electricals Limited","o":"","s":"Karnataka","i":"2023-11-11","t":"Strike Off","p":18000000},{"c":"U29080UP1998PTC153567","n":"Orchidale Software Private Limited","o":"","s":"Uttar Pradesh","i":"1998-09-05","t":"Active","p":13100000},{"c":"U71110UP1997PTC153704","n":"Parvatiya Software Private Limited","o":"","s":"Uttar Pradesh","i":"1997-02-28","t":"Under Liquidation","p":33000000},{"c":"U31713TG2013PTC153841","n":"Udayan Healthcare Private Limited","o":"","s":"Telangana","i":"2013-12-15","t":"Amalgamated","p":5900000},{"c":"U90331WB2002PLC153978","n":"Harbourly Textiles India Limited","o":"","s":"West Bengal","i":"2002-02-14","t":"Amalgamated","p":11600000},{"c":"U21877DL1996PLC154115","n":"Nilgirica Textiles Limited","o":"Harbourly Infra Limited","s":"Delhi","i":"1996-08-17","t":"Active","p":11000000},{"c":"U17782DL2020PTC154252","n":"Tarangini Steels Private Limited","o":"","s":"Delhi","i":"2020-02-24","t":"Active","p":12000000},{"c":"U48161TG1999PTC154389","n":"Sahyadriya Textiles Private Limited","o":"Zephyrus Textiles Pvt Ltd","s":"Telangana","i":"1999-11-02","t":"Strike Off","p":28100000},{"c":"U52013DL2011PTC154526","n":"Zephyrus Electricals Private Limited","o":"","s":"Delhi","i":"2011-07-23","t":"Strike Off","p":15000000},{"c":"U49399DL2014PTC154663","n":"Westbrooke Steels Private Limited","o":"","s":"Delhi","i":"2014-02-28","t":"Active","p":44800000},{"c":"U75622MH2000PTC154800","n":"Everline Steels Private Limited","o":"Vasundhra Software Pvt Ltd","s":"Maharashtra","i":"2000-12-05","t":"Active","p":27700000},{"c":"U89024DL1997PTC154937","n":"Tarangini Textiles India Private Limited","o":"","s":"Delhi","i":"1997-02-25","t":"Strike Off","p":34700000},{"c":"U22375DL1995PLC155074","n":"Falconry Steels Limited","o":"","s":"Delhi","i":"1995-09-25","t":"Active","p":8400000},{"c":"U48178TN2017PTC155211","n":"Manthan Textiles Private Limited","o":"","s":"Tamil Nadu","i":"2017-11-26","t":"Amalgamated","p":40200000},{"c":"U36548UP1993PTC155348","n":"Kaveriya Trading Private Limited","o":"Rangoliya Steels Pvt Ltd","s":"Uttar Pradesh","i":"1993-05-02","t":"Active","p":48000000},{"c":"U83597KA1990PTC155485","n":"Vasundhra Chemicals Private Limited","o":"","s":"Karnataka","i":"1990-01-16","t":"Active","p":12100000},{"c":"U89020GJ2020PTC155622","n":"Indrayani Foods Private Limited","o":"","s":"Gujarat","i":"2020-03-15","t":"Active","p":17400000},{"c":"U78359TG1985PTC155759","n":"Rangoliya Trading Private Limited","o":"","s":"Telangana","i":"1985-01-05","t":"Active","p":33600000},{"c":"U76004KA2023PTC155896","n":"Tarangini Steels India Private Limited","o":"","s":"Karnataka","i":"2023-05-12","t":"Active","p":19300000},{"c":"U68176GJ1988PTC156033","n":"Sahyadriya Textiles India Private Limited","o":"","s":"Gujarat","i":"1988-03-13","t":"Amalgamated","p":34100000},{"c":"U92318TN2014PTC156170","n":"Bluepeak Logistics India Private Limited","o":"","s":"Tamil Nadu","i":"2014-03-02","t":"Amalgamated","p":11300000},{"c":"U92650GJ2013PTC156307","n":"Kaveriya Software Private Limited","o":"","s":"Gujarat","i":"2013-12-24","t":"Active","p":8900000},{"c":"U43087GJ2000PTC156444","n":"Tarangini Agro Private Limited","o":"Manthan Foods Pvt Ltd","s":"Gujarat","i":"2000-03-12","t":"Amalgamated","p":24800000},{"c":"U96968TN1999PTC156581","n":"Aarohan Logistics India Private Limited","o":"","s":"Tamil Nadu","i":"1999-06-05","t":"Active","p":4700000},{"c":"U61171KL2018PTC156718","n":"Everline Textiles India Private Limited","o":"","s":"Kerala","i":"2018-04-04","t":"Amalgamated","p":13800000},{"c":"U21285UP1992PTC156855","n":"Orchidale Electricals (India) Private Limited","o":"","s":"Uttar Pradesh","i":"1992-09-14","t":"Active","p":4900000},{"c":"U53916TG1986PTC156992","n":"Jaldhara Agro Private Limited","o":"","s":"Telangana","i":"1986-01-24","t":"Active","p":700000},{"c":"U98736TG2000PTC157129","n":"Manthan Logistics Private Limited","o":"Harbourly Trading Pvt Ltd","s":"Telangana","i":"2000-12-05","t":"Active","p":32800000},{"c":"U15726GJ2024PTC157266","n":"Lotusfield Agro Private Limited","o":"Rangoliya Steels Private Limited","s":"Gujarat","i":"2024-11-08","t":"Under Liquidation","p":14100000},{"c":"U40932UP2011PTC157403","n":"Udayan Logistics Private Limited","o":"","s":"Uttar Pradesh","i":"2011-02-13","t":"Active","p":12300000},{"c":"U59928MH2024PTC157540","n":"Girnar Steels Private Limited","o":"","s":"Maharashtra","i":"2024-01-22","t":"Amalgamated","p":5600000},{"c":"U67635DL2004PTC157677","n":"Bluepeak Software Private Limited","o":"","s":"Delhi","i":"2004-10-19","t":"Active","p":45900000},{"c":"U71724WB2016PTC157814","n":"Yashodeep Healthcare Private Limited","o":"","s":"West Bengal","i":"2016-01-17","t":"Active","p":16500000},{"c":"U32719MH1985PTC157951","n":"Devgiri Infra Private Limited","o":"","s":"Maharashtra","i":"1985-04-09","t":"Under Liquidation","p":400000},{"c":"U48506KL2005PTC158088","n":"Chandika Electricals Private Limited","o":"","s":"Kerala","i":"2005-09-06","t":"Active","p":46500000},{"c":"U93293UP1990PTC158225","n":"Jaldhara Healthcare Private Limited","o":"Yashodeep Logistics Pvt Ltd","s":"Uttar Pradesh","i":"1990-10-17","t":"Strike Off","p":32000000},{"c":"U57492WB1988PTC158362","n":"Tarangini Logistics India Private Limited","o":"Zephyrus Logistics Pvt Ltd","s":"West Bengal","i":"1988-02-25","t":"Active","p":20200000},{"c":"U63545DL2023PTC158499","n":"Quillon Agro India Private Limited","o":"","s":"Delhi","i":"2023-01-04","t":"Under Liquidation","p":36000000},{"c":"U94639MH2013PTC158636","n":"Nilgirica Packaging Private Limited","o":"","s":"Maharashtra","i":"2013-12-13","t":"Amalgamated","p":35800000},{"c":"U64651DL1994PTC158773","n":"Parvatiya Steels Private Limited","o":"","s":"Delhi","i":"1994-07-28","t":"Active","p":37500000},{"c":"U51928TN2003PTC158910","n":"Yashodeep Software India Private Limited","o":"","s":"Tamil Nadu","i":"2003-01-25","t":"Amalgamated","p":5400000},{"c":"U92036DL1992PTC159047","n":"Harbourly Steels India Private Limited","o":"","s":"Delhi","i":"1992-11-26","t":"Amalgamated","p":32700000},{"c":"U84481UP1999PTC159184","n":"Westbrooke Healthcare Private Limited","o":"","s":"Uttar Pradesh","i":"1999-02-24","t":"Active","p":22400000},{"c":"U68226KL1999PTC159321","n":"Falconry Trading Private Limited","o":"","s":"Kerala","i":"1999-09-13","t":"Active","p":8600000},{"c":"U17280KA2007PTC159458","n":"Chandika Healthcare Private Limited","o":"","s":"Karnataka","i":"2007-03-15","t":"Strike Off","p":21800000},{"c":"U59980TN1990PTC159595","n":"Chandika Electricals India Private Limited","o":"","s":"Tamil Nadu","i":"1990-01-11","t":"Amalgamated","p":42100000},{"c":"U67848KL2024PTC159732","n":"Zephyrus Steels Private Limited","o":"","s":"Kerala","i":"2024-09-14","t":"Active","p":40100000},{"c":"U53389TG2014PTC159869","n":"Yashodeep Healthcare India Private Limited","o":"Lotusfield Software Pvt Ltd","s":"Telangana","i":"2014-08-06","t":"Strike Off","p":6500000},{"c":"U91787TN1987PTC160006","n":"Zephyrus Chemicals India Private Limited","o":"","s":"Tamil Nadu","i":"1987-11-09","t":"Active","p":46300000},{"c":"U99653UP1997PTC160143","n":"Chandika Software Private Limited","o":"","s":"Uttar Pradesh","i":"1997-06-05","t":"Active","p":18800000},{"c":"U15732RJ1988PTC160280","n":"Bluepeak Foods Private Limited","o":"","s":"Rajasthan","i":"1988-02-24","t":"Under Liquidation","p":22300000},{"c":"U56674RJ1991PTC160417","n":"Indrayani Chemicals Private Limited","o":"","s":"Rajasthan","i":"1991-04-06","t":"Active","p":11100000},{"c":"U71287TN1999PLC160554","n":"Udayan Agro (India) Limited","o":"","s":"Tamil Nadu","i":"1999-08-11","t":"Active","p":28900000},{"c":"U42544RJ2007PTC160691","n":"Yashodeep Foods Private Limited","o":"","s":"Rajasthan","i":"2007-12-20","t":"Active","p":45000000},{"c":"U16054DL2019PTC160828","n":"Westbrooke Chemicals Private Limited","o":"","s":"Delhi","i":"2019-11-18","t":"Active","p":22600000},{"c":"U42591UP2003PTC160965","n":"Quillon Logistics Private Limited","o":"Falconry Electricals Private Limited","s":"Uttar Pradesh","i":"2003-03-24","t":"Active","p":34700000},{"c":"U81513WB1996PTC161102","n":"Aarohan Infra (India) Private Limited","o":"","s":"West Bengal","i":"1996-03-23","t":"Active","p":25500000},{"c":"U96193UP2022PTC161239","n":"Kaveriya Electricals Private Limited","o":"","s":"Uttar Pradesh","i":"2022-09-07","t":"Active","p":400000},{"c":"U86644WB2004PTC161376","n":"Yashodeep Textiles Private Limited","o":"","s":"West Bengal","i":"2004-11-21","t":"Active","p":32900000},{"c":"U45197TN1989PTC161513","n":"Quillon Steels Private Limited","o":"Harbourly Agro Pvt Ltd","s":"Tamil Nadu","i":"1989-04-11","t":"Active","p":11000000},{"c":"U66002MH2011PTC161650","n":"Kaveriya Trading Private Limited","o":"","s":"Maharashtra","i":"2011-08-08","t":"Under Liquidation","p":36500000},{"c":"U26229MH2020PTC161787","n":"Harbourly Foods Private Limited","o":"","s":"Maharashtra","i":"2020-09-11","t":"Amalgamated","p":19800000},{"c":"U52871TN2019PTC161924","n":"Falconry Packaging Private Limited","o":"","s":"Tamil Nadu","i":"2019-12-10","t":"Under Liquidation","p":46000000},{"c":"U98873UP2015PTC162061","n":"Vasundhra Textiles Private Limited","o":"","s":"Uttar Pradesh","i":"2015-05-23","t":"Strike Off","p":2600000},{"c":"U33749TN1987PTC162198","n":"Girnar Steels Private Limited","o":"","s":"Tamil Nadu","i":"1987-12-11","t":"Active","p":7700000},{"c":"U96730KL2011PTC162335","n":"Rangoliya Textiles Private Limited","o":"","s":"Kerala","i":"2011-10-25","t":"Active","p":15700000},{"c":"U13260RJ2016PTC162472","n":"Quillon Chemicals Private Limited","o":"","s":"Rajasthan","i":"2016-07-28","t":"Active","p":33100000},{"c":"U41337KA2002PTC162609","n":"Chandika Steels Private Limited","o":"","s":"Karnataka","i":"2002-08-11","t":"Active","p":31400000},{"c":"U94127WB2014PTC162746","n":"Westbrooke Software Private Limited","o":"","s":"West Bengal","i":"2014-04-05","t":"Strike Off","p":8100000},{"c":"U72119DL2022PTC162883","n":"Harbourly Logistics Private Limited","o":"","s":"Delhi","i":"2022-09-19","t":"Strike Off","p":43200000},{"c":"U69134MH2015PTC163020","n":"Zephyrus Software Private Limited","o":"Udayan Software Pvt Ltd","s":"Maharashtra","i":"2015-06-04","t":"Active","p":31900000},{"c":"U16289UP1994PTC163157","n":"Manthan Chemicals Private Limited","o":"","s":"Uttar Pradesh","i":"1994-07-21","t":"Active","p":46600000},{"c":"U47388UP2007PTC163294","n":"Kaveriya Steels Private Limited","o":"Harbourly Packaging Private Limited","s":"Uttar Pradesh","i":"2007-10-13","t":"Amalgamated","p":5900000},{"c":"U79601GJ1996PLC163431","n":"Lotusfield Chemicals (India) Limited","o":"Devgiri Chemicals Limited","s":"Gujarat","i":"1996-09-08","t":"Active","p":47100000},{"c":"U64535TN2022PTC163568","n":"Yashodeep Software India Private Limited","o":"","s":"Tamil Nadu","i":"2022-03-20","t":"Active","p":41500000},{"c":"U28700RJ2014PTC163705","n":"Girnar Trading Private Limited","o":"","s":"Rajasthan","i":"2014-06-25","t":"Strike Off","p":8800000},{"c":"U77207UP1990PTC163842","n":"Indrayani Foods Private Limited","o":"Quillon Foods Private Limited","s":"Uttar Pradesh","i":"1990-07-20","t":"Amalgamated","p":26200000},{"c":"U70390KA1988PTC163979","n":"Westbrooke Foods (India) Private Limited","o":"Quillon Agro Private Limited","s":"Karnataka","i":"1988-01-09","t":"Amalgamated","p":16200000},{"c":"U36960RJ1996PTC164116","n":"Orchidale Textiles India Private Limited","o":"","s":"Rajasthan","i":"1996-04-02","t":"Active","p":26700000},{"c":"U70674RJ1993PTC164253","n":"Indrayani Agro India Private Limited","o":"","s":"Rajasthan","i":"1993-01-22","t":"Active","p":48900000},{"c":"U97756TG1995PTC164390","n":"Kaveriya Packaging India Private Limited","o":"","s":"Telangana","i":"1995-12-26","t":"Strike Off","p":44400000},{"c":"U54583KL1989PTC164527","n":"Vasundhra Infra Private Limited","o":"","s":"Kerala","i":"1989-02-12","t":"Strike Off","p":26500000},{"c":"U74393MH2013PTC164664","n":"Orchidale Chemicals India Private Limited","o":"","s":"Maharashtra","i":"2013-04-11","t":"Active","p":21800000},{"c":"U31544KL1991PLC164801","n":"Parvatiya Electricals India Limited","o":"","s":"Kerala","i":"1991-07-14","t":"Active","p":5000000},{"c":"U87565DL2019PTC164938","n":"Falconry Agro India Private Limited","o":"Nilgirica Logistics Private Limited","s":"Delhi","i":"2019-02-04","t":"Active","p":3600000},{"c":"U46920DL2013PLC165075","n":"Udayan Agro India Limited","o":"","s":"Delhi","i":"2013-04-14","t":"Active","p":7700000},{"c":"U88166TG2004PTC165212","n":"Indrayani Textiles (India) Private Limited","o":"","s":"Telangana","i":"2004-02-01","t":"Active","p":37800000},{"c":"U97283DL1995PTC165349","n":"Udayan Steels Private Limited","o":"","s":"Delhi","i":"1995-01-23","t":"Strike Off","p":1900000},{"c":"U68654KA1998PTC165486","n":"Manthan Foods India Private Limited","o":"","s":"Karnataka","i":"1998-08-10","t":"Active","p":17200000},{"c":"U80723TN2002PTC165623","n":"Indrayani Packaging India Private Limited","o":"","s":"Tamil Nadu","i":"2002-01-01","t":"Active","p":40800000},{"c":"U80190KA2024PTC165760","n":"Kaveriya Trading Private Limited","o":"","s":"Karnataka","i":"2024-10-02","t":"Active","p":36700000},{"c":"U84360KL2007PTC165897","n":"Vasundhra Chemicals Private Limited","o":"","s":"Kerala","i":"2007-08-18","t":"Active","p":31600000},{"c":"U64138RJ2006PTC166034","n":"Quillon Infra Private Limited","o":"","s":"Rajasthan","i":"2006-05-09","t":"Strike Off","p":42800000},{"c":"U81194KL2021PLC166171","n":"Lotusfield Steels Limited","o":"","s":"Kerala","i":"2021-08-18","t":"Amalgamated","p":46400000},{"c":"U19068TN2023PTC166308","n":"Vasundhra Textiles India Private Limited","o":"","s":"Tamil Nadu","i":"2023-03-15","t":"Active","p":5500000},{"c":"U49302KL1994PLC166445","n":"Aarohan Electricals India Limited","o":"","s":"Kerala","i":"1994-08-26","t":"Amalgamated","p":35600000},{"c":"U39453GJ1997PTC166582","n":"Orchidale Chemicals Private Limited","o":"","s":"Gujarat","i":"1997-01-16","t":"Strike Off","p":19000000},{"c":"U61553KL1999PLC166719","n":"Falconry Infra India Limited","o":"","s":"Kerala","i":"1999-04-24","t":"Active","p":9500000},{"c":"U98433RJ2019PTC166856","n":"Lotusfield Agro Private Limited","o":"","s":"Rajasthan","i":"2019-05-28","t":"Active","p":2400000},{"c":"U17988DL1997PTC166993","n":"Aarohan Steels Private Limited","o":"","s":"Delhi","i":"1997-04-04","t":"Active","p":49200000},{"c":"U53191MH2017PTC167130","n":"Yashodeep Healthcare India Private Limited","o":"","s":"Maharashtra","i":"2017-11-16","t":"Amalgamated","p":36100000},{"c":"U93577TG2008PTC167267","n":"Falconry Trading India Private Limited","o":"","s":"Telangana","i":"2008-12-08","t":"Active","p":34600000},{"c":"U31132MH1999PTC167404","n":"Rangoliya Chemicals Private Limited","o":"","s":"Maharashtra","i":"1999-03-04","t":"Amalgamated","p":26300000},{"c":"U89670UP1998PTC167541","n":"Indrayani Electricals Private Limited","o":"Vasundhra Packaging Private Limited","s":"Uttar Pradesh","i":"1998-04-22","t":"Active","p":16000000},{"c":"U83648DL2019PTC167678","n":"Zephyrus Textiles Private Limited","o":"","s":"Delhi","i":"2019-01-26","t":"Strike Off","p":43400000},{"c":"U25735TG2009PTC167815","n":"Udayan Chemicals India Private Limited","o":"Orchidale Trading Private Limited","s":"Telangana","i":"2009-02-28","t":"Active","p":45000000},{"c":"U12678GJ2013PTC167952","n":"Yashodeep Healthcare (India) Private Limited","o":"","s":"Gujarat","i":"2013-04-22","t":"Amalgamated","p":42200000},{"c":"U32942KA1989PTC168089","n":"Bluepeak Foods Private Limited","o":"","s":"Karnataka","i":"1989-02-08","t":"Active","p":12100000},{"c":"U26974MH2011PTC168226","n":"Yashodeep Steels India Private Limited","o":"","s":"Maharashtra","i":"2011-09-05","t":"Active","p":13500000},{"c":"U49388TG1992PTC168363","n":"Devgiri Infra India Private Limited","o":"","s":"Telangana","i":"1992-08-25","t":"Strike Off","p":18200000},{"c":"U30439MH2002PTC168500","n":"Aarohan Foods Private Limited","o":"","s":"Maharashtra","i":"2002-05-15","t":"Under Liquidation","p":22500000},{"c":"U82483KL1990PLC168637","n":"Parvatiya Foods Limited","o":"","s":"Kerala","i":"1990-03-17","t":"Under Liquidation","p":21700000},{"c":"U83978KL2015PTC168774","n":"Girnar Textiles Private Limited","o":"","s":"Kerala","i":"2015-02-17","t":"Strike Off","p":26700000},{"c":"U32547RJ2023PTC168911","n":"Yashodeep Chemicals Private Limited","o":"Sahyadriya Infra Private Limited","s":"Rajasthan","i":"2023-09-26","t":"Active","p":1600000},{"c":"U52197KA2009PTC169048","n":"Udayan Textiles India Private Limited","o":"Indrayani Foods Private Limited","s":"Karnataka","i":"2009-03-17","t":"Amalgamated","p":45700000},{"c":"U33735DL1986PTC169185","n":"Jaldhara Textiles Private Limited","o":"","s":"Delhi","i":"1986-01-04","t":"Active","p":35900000},{"c":"U88539RJ1998PTC169322","n":"Udayan Packaging Private Limited","o":"","s":"Rajasthan","i":"1998-06-02","t":"Under Liquidation","p":30900000},{"c":"U75574TN2011PLC169459","n":"Parvatiya Healthcare India Limited","o":"","s":"Tamil Nadu","i":"2011-05-23","t":"Active","p":5900000},{"c":"U28295RJ2014PTC169596","n":"Indrayani Chemicals Private Limited","o":"","s":"Rajasthan","i":"2014-12-16","t":"Active","p":31100000},{"c":"U80635KL2019PTC169733","n":"Vasundhra Healthcare Private Limited","o":"Harbourly Electricals Pvt Ltd","s":"Kerala","i":"2019-10-05","t":"Active","p":36300000},{"c":"U17563RJ1992PTC169870","n":"Jaldhara Steels Private Limited","o":"","s":"Rajasthan","i":"1992-12-19","t":"Active","p":19800000},{"c":"U47042GJ2023PTC170007","n":"Westbrooke Packaging India Private Limited","o":"","s":"Gujarat","i":"2023-11-06","t":"Active","p":17100000},{"c":"U71702UP2017PLC170144","n":"Indrayani Infra India Limited","o":"Jaldhara Healthcare Limited","s":"Uttar Pradesh","i":"2017-07-26","t":"Active","p":16500000},{"c":"U56766TG2018PTC170281","n":"Udayan Software Private Limited","o":"","s":"Telangana","i":"2018-07-23","t":"Active","p":19900000},{"c":"U13791DL2006PTC170418","n":"Falconry Packaging India Private Limited","o":"","s":"Delhi","i":"2006-01-21","t":"Active","p":13600000},{"c":"U39604KA2014PTC170555","n":"Orchidale Packaging India Private Limited","o":"","s":"Karnataka","i":"2014-03-11","t":"Under Liquidation","p":8200000},{"c":"U54574UP2006PTC170692","n":"Falconry Logistics India Private Limited","o":"","s":"Uttar Pradesh","i":"2006-05-17","t":"Active","p":4400000},{"c":"U49764DL2015PTC170829","n":"Yashodeep Agro Private Limited","o":"","s":"Delhi","i":"2015-12-26","t":"Active","p":2400000},{"c":"U24572WB2003PTC170966","n":"Devgiri Electricals Private Limited","o":"","s":"West Bengal","i":"2003-09-27","t":"Active","p":31900000},{"c":"U36578TG1987PTC171103","n":"Parvatiya Agro India Private Limited","o":"","s":"Telangana","i":"1987-07-17","t":"Active","p":30400000},{"c":"U74859KA2005PLC171240","n":"Chandika Logistics Limited","o":"","s":"Karnataka","i":"2005-03-11","t":"Amalgamated","p":7500000},{"c":"U46570DL2021PTC171377","n":"Girnar Textiles Private Limited","o":"","s":"Delhi","i":"2021-06-20","t":"Active","p":45800000},{"c":"U59879KL2008PTC171514","n":"Westbrooke Chemicals Private Limited","o":"","s":"Kerala","i":"2008-05-10","t":"Active","p":8800000},{"c":"U55625WB2012PLC171651","n":"Chandika Logistics Limited","o":"","s":"West Bengal","i":"2012-07-08","t":"Active","p":33500000},{"c":"U53158WB1994PTC171788","n":"Girnar Healthcare Private Limited","o":"","s":"West Bengal","i":"1994-06-02","t":"Active","p":48200000},{"c":"U13682UP2005PLC171925","n":"Orchidale Foods Limited","o":"","s":"Uttar Pradesh","i":"2005-11-14","t":"Strike Off","p":35200000},{"c":"U52419TN2023PLC172062","n":"Chandika Trading Limited","o":"","s":"Tamil Nadu","i":"2023-05-21","t":"Active","p":29100000},{"c":"U44070UP2023PTC172199","n":"Vasundhra Steels Private Limited","o":"Manthan Electricals Private Limited","s":"Uttar Pradesh","i":"2023-11-07","t":"Active","p":12300000},{"c":"U41312GJ2012PTC172336","n":"Lotusfield Foods Private Limited","o":"Udayan Electricals Private Limited","s":"Gujarat","i":"2012-05-21","t":"Under Liquidation","p":10700000},{"c":"U43824KA2019PTC172473","n":"Vasundhra Healthcare India Private Limited","o":"","s":"Karnataka","i":"2019-04-11","t":"Active","p":25400000},{"c":"U41206RJ2018PTC172610","n":"Everline Electricals Private Limited","o":"","s":"Rajasthan","i":"2018-03-17","t":"Active","p":18800000},{"c":"U79927TG2015PTC172747","n":"Westbrooke Steels India Private Limited","o":"","s":"Telangana","i":"2015-09-15","t":"Active","p":43200000},{"c":"U47416MH2018PLC172884","n":"Nilgirica Steels Limited","o":"","s":"Maharashtra","i":"2018-02-20","t":"Active","p":11100000},{"c":"U39765UP1992PTC173021","n":"Harbourly Textiles Private Limited","o":"","s":"Uttar Pradesh","i":"1992-03-02","t":"Active","p":36100000},{"c":"U33914MH2021PTC173158","n":"Sahyadriya Electricals Private Limited","o":"","s":"Maharashtra","i":"2021-08-08","t":"Strike Off","p":46800000},{"c":"U59870MH2010PTC173295","n":"Quillon Steels India Private Limited","o":"","s":"Maharashtra","i":"2010-03-09","t":"Active","p":1900000},{"c":"U81496TG1999PTC173432","n":"Rangoliya Textiles Private Limited","o":"","s":"Telangana","i":"1999-09-03","t":"Active","p":37500000},{"c":"U22731TN2017PLC173569","n":"Udayan Steels Limited","o":"Falconry Software Limited","s":"Tamil Nadu","i":"2017-11-16","t":"Active","p":14400000},{"c":"U86225WB2009PTC173706","n":"Bluepeak Infra Private Limited","o":"","s":"West Bengal","i":"2009-10-24","t":"Amalgamated","p":6300000},{"c":"U33383KA2020PTC173843","n":"Orchidale Healthcare India Private Limited","o":"","s":"Karnataka","i":"2020-10-16","t":"Active","p":16400000},{"c":"U17177GJ1985PTC173980","n":"Tarangini Electricals India Private Limited","o":"Girnar Foods Pvt Ltd","s":"Gujarat","i":"1985-04-01","t":"Amalgamated","p":9500000},{"c":"U82121TN2018PTC174117","n":"Devgiri Chemicals Private Limited","o":"","s":"Tamil Nadu","i":"2018-01-25","t":"Active","p":35100000},{"c":"U81729KA1991PTC174254","n":"Parvatiya Chemicals Private Limited","o":"","s":"Karnataka","i":"1991-01-04","t":"Active","p":42400000},{"c":"U60232MH1985PTC174391","n":"Udayan Foods Private Limited","o":"","s":"Maharashtra","i":"1985-06-20","t":"Under Liquidation","p":28300000},{"c":"U73067MH2021PTC174528","n":"Rangoliya Agro India Private Limited","o":"","s":"Maharashtra","i":"2021-11-26","t":"Active","p":9900000},{"c":"U97818GJ1987PTC174665","n":"Everline Agro Private Limited","o":"","s":"Gujarat","i":"1987-05-27","t":"Under Liquidation","p":29500000},{"c":"U67253KL2000PLC174802","n":"Sahyadriya Agro Limited","o":"","s":"Kerala","i":"2000-07-08","t":"Active","p":11000000},{"c":"U35034KL2015PTC174939","n":"Kaveriya Infra Private Limited","o":"","s":"Kerala","i":"2015-02-26","t":"Under Liquidation","p":49900000},{"c":"U80484KL2003PTC175076","n":"Udayan Agro Private Limited","o":"","s":"Kerala","i":"2003-06-07","t":"Active","p":3300000},{"c":"U60933GJ1991PTC175213","n":"Everline Textiles (India) Private Limited","o":"","s":"Gujarat","i":"1991-04-09","t":"Active","p":15500000},{"c":"U15537DL2021PTC175350","n":"Sahyadriya Steels Private Limited","o":"","s":"Delhi","i":"2021-03-04","t":"Under Liquidation","p":38000000},{"c":"U95914UP2005PLC175487","n":"Indrayani Textiles (India) Limited","o":"","s":"Uttar Pradesh","i":"2005-01-11","t":"Amalgamated","p":15400000},{"c":"U81184RJ1997PLC175624","n":"Lotusfield Steels Limited","o":"","s":"Rajasthan","i":"1997-05-14","t":"Active","p":49900000},{"c":"U42931RJ2008PTC175761","n":"Manthan Logistics India Private Limited","o":"","s":"Rajasthan","i":"2008-06-11","t":"Amalgamated","p":11800000},{"c":"U76073DL2005PTC175898","n":"Orchidale Healthcare India Private Limited","o":"Westbrooke Chemicals Private Limited","s":"Delhi","i":"2005-12-17","t":"Strike Off","p":1400000},{"c":"U73928TG1996PTC176035","n":"Kaveriya Steels Private Limited","o":"","s":"Telangana","i":"1996-08-24","t":"Amalgamated","p":49300000},{"c":"U20168UP2022PTC176172","n":"Girnar Logistics India Private Limited","o":"Westbrooke Trading Private Limited","s":"Uttar Pradesh","i":"2022-12-05","t":"Strike Off","p":6600000},{"c":"U11167MH2022PTC176309","n":"Everline Logistics Private Limited","o":"","s":"Maharashtra","i":"2022-10-17","t":"Active","p":1700000},{"c":"U62416MH2003PTC176446","n":"Harbourly Chemicals India Private Limited","o":"","s":"Maharashtra","i":"2003-04-08","t":"Active","p":3500000},{"c":"U79363DL2021PTC176583","n":"Yashodeep Chemicals Private Limited","o":"","s":"Delhi","i":"2021-12-12","t":"Under Liquidation","p":23800000},{"c":"U70567UP2022PTC176720","n":"Chandika Textiles India Private Limited","o":"","s":"Uttar Pradesh","i":"2022-05-01","t":"Amalgamated","p":41100000},{"c":"U86806TN2019PTC176857","n":"Vasundhra Packaging India Private Limited","o":"Everline Agro Private Limited","s":"Tamil Nadu","i":"2019-10-15","t":"Active","p":13800000},{"c":"U92391RJ2004PTC176994","n":"Indrayani Chemicals Private Limited","o":"Lotusfield Steels Pvt Ltd","s":"Rajasthan","i":"2004-08-10","t":"Amalgamated","p":22200000},{"c":"U89253WB2024PTC177131","n":"Parvatiya Trading (India) Private Limited","o":"","s":"West Bengal","i":"2024-09-10","t":"Strike Off","p":7800000},{"c":"U34593KL2000PTC177268","n":"Manthan Agro India Private Limited","o":"","s":"Kerala","i":"2000-02-11","t":"Strike Off","p":600000},{"c":"U45900GJ1986PLC177405","n":"Orchidale Logistics India Limited","o":"Parvatiya Textiles Limited","s":"Gujarat","i":"1986-10-05","t":"Under Liquidation","p":39700000},{"c":"U60298KA1989PTC177542","n":"Indrayani Infra India Private Limited","o":"","s":"Karnataka","i":"1989-07-26","t":"Active","p":29300000},{"c":"U59802GJ1987PTC177679","n":"Chandika Trading Private Limited","o":"","s":"Gujarat","i":"1987-07-11","t":"Under Liquidation","p":30800000},{"c":"U55246UP2014PLC177816","n":"Sahyadriya Steels India Limited","o":"","s":"Uttar Pradesh","i":"2014-02-12","t":"Strike Off","p":40200000},{"c":"U45284KA1992PLC177953","n":"Jaldhara Software Limited","o":"Parvatiya Foods Limited","s":"Karnataka","i":"1992-08-17","t":"Active","p":14200000},{"c":"U82471KL2017PTC178090","n":"Bluepeak Trading India Private Limited","o":"","s":"Kerala","i":"2017-03-27","t":"Under Liquidation","p":45400000},{"c":"U28050GJ2000PTC178227","n":"Rangoliya Chemicals Private Limited","o":"Indrayani Healthcare Private Limited","s":"Gujarat","i":"2000-06-03","t":"Under Liquidation","p":45200000},{"c":"U49503GJ2005PTC178364","n":"Devgiri Healthcare Private Limited","o":"Parvatiya Foods Private Limited","s":"Gujarat","i":"2005-09-07","t":"Active","p":11600000},{"c":"U28743DL2016PLC178501","n":"Zephyrus Electricals India Limited","o":"","s":"Delhi","i":"2016-03-12","t":"Active","p":6600000},{"c":"U96869UP1985PTC178638","n":"Parvatiya Packaging India Private Limited","o":"Aarohan Foods Pvt Ltd","s":"Uttar Pradesh","i":"1985-05-25","t":"Active","p":5400000},{"c":"U72407GJ2001PTC178775","n":"Sahyadriya Foods Private Limited","o":"","s":"Gujarat","i":"2001-01-09","t":"Under Liquidation","p":33700000},{"c":"U83181KL2017PTC178912","n":"Bluepeak Steels Private Limited","o":"","s":"Kerala","i":"2017-06-13","t":"Active","p":25700000},{"c":"U75758GJ2022PTC179049","n":"Everline Chemicals (India) Private Limited","o":"","s":"Gujarat","i":"2022-07-28","t":"Active","p":19500000},{"c":"U80286UP1986PTC179186","n":"Udayan Steels India Private Limited","o":"Rangoliya Logistics Private Limited","s":"Uttar Pradesh","i":"1986-01-28","t":"Active","p":8400000},{"c":"U10262TG1989PTC179323","n":"Quillon Steels Private Limited","o":"","s":"Telangana","i":"1989-12-10","t":"Under Liquidation","p":15500000},{"c":"U54312TN2010PTC179460","n":"Orchidale Steels (India) Private Limited","o":"","s":"Tamil Nadu","i":"2010-06-07","t":"Active","p":19200000},{"c":"U75012KL1992PLC179597","n":"Bluepeak Agro Limited","o":"","s":"Kerala","i":"1992-11-28","t":"Amalgamated","p":36500000},{"c":"U81469RJ2021PTC179734","n":"Sahyadriya Infra India Private Limited","o":"","s":"Rajasthan","i":"2021-03-18","t":"Active","p":16000000},{"c":"U56181UP1985PTC179871","n":"Nilgirica Packaging Private Limited","o":"Manthan Healthcare Pvt Ltd","s":"Uttar Pradesh","i":"1985-07-25","t":"Amalgamated","p":48600000},{"c":"U91585RJ2016PTC180008","n":"Vasundhra Steels India Private Limited","o":"","s":"Rajasthan","i":"2016-01-05","t":"Active","p":2600000},{"c":"U56425UP2021PTC180145","n":"Harbourly Foods Private Limited","o":"","s":"Uttar Pradesh","i":"2021-12-12","t":"Active","p":17000000},{"c":"U35068KA2008PTC180282","n":"Tarangini Chemicals Private Limited","o":"","s":"Karnataka","i":"2008-08-10","t":"Under Liquidation","p":31600000},{"c":"U88446RJ1997PTC180419","n":"Yashodeep Agro Private Limited","o":"","s":"Rajasthan","i":"1997-07-24","t":"Active","p":16600000},{"c":"U24342WB1990PLC180556","n":"Yashodeep Foods Limited","o":"Harbourly Electricals Limited","s":"West Bengal","i":"1990-07-03","t":"Under Liquidation","p":1300000},{"c":"U94166RJ1997PTC180693","n":"Rangoliya Textiles Private Limited","o":"","s":"Rajasthan","i":"1997-07-21","t":"Active","p":24900000},{"c":"U40733RJ1986PTC180830","n":"Vasundhra Agro Private Limited","o":"","s":"Rajasthan","i":"1986-05-16","t":"Strike Off","p":24900000},{"c":"U17006TN2015PTC180967","n":"Nilgirica Steels India Private Limited","o":"Bluepeak Chemicals Pvt Ltd","s":"Tamil Nadu","i":"2015-06-27","t":"Strike Off","p":47800000},{"c":"U38567GJ1992PLC181104","n":"Manthan Infra Limited","o":"","s":"Gujarat","i":"1992-04-13","t":"Active","p":17500000},{"c":"U62592UP1985PTC181241","n":"Westbrooke Steels Private Limited","o":"","s":"Uttar Pradesh","i":"1985-12-21","t":"Amalgamated","p":15200000},{"c":"U25671UP2001PTC181378","n":"Westbrooke Infra India Private Limited","o":"Rangoliya Infra Private Limited","s":"Uttar Pradesh","i":"2001-02-23","t":"Active","p":4400000},{"c":"U64234WB1998PTC181515","n":"Chandika Textiles Private Limited","o":"","s":"West Bengal","i":"1998-01-04","t":"Active","p":4200000},{"c":"U48131KA2018PTC181652","n":"Chandika Textiles Private Limited","o":"","s":"Karnataka","i":"2018-11-04","t":"Active","p":45300000},{"c":"U28346DL1997PTC181789","n":"Falconry Software India Private Limited","o":"","s":"Delhi","i":"1997-03-11","t":"Active","p":12100000},{"c":"U72868GJ2008PLC181926","n":"Devgiri Healthcare India Limited","o":"Yashodeep Infra Limited","s":"Gujarat","i":"2008-03-25","t":"Amalgamated","p":9000000},{"c":"U33535DL1998PTC182063","n":"Falconry Software Private Limited","o":"","s":"Delhi","i":"1998-02-05","t":"Active","p":35900000}];
+
+// ── DOM ──
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const inp = $('#searchInput');
+const clearB = $('#clearBtn');
+const shortH = $('#shortcutHint');
+const stateF = $('#stateFilter');
+const statusF = $('#statusFilter');
+const info = $('#resultInfo');
+const tryR = $('#tryRow');
+const out = $('#output');
+
+// ── Populate filters ──
+[...new Set(D.map(x=>x.s))].sort().forEach(s => {
+  stateF.appendChild(Object.assign(document.createElement('option'),{value:s,textContent:s}));
+});
+[...new Set(D.map(x=>x.t))].sort().forEach(s => {
+  statusF.appendChild(Object.assign(document.createElement('option'),{value:s,textContent:s}));
+});
+
+// ── Fuse ──
+const fuse = new Fuse(D, {
+  keys: [
+    { name: 'n', weight: 0.45 },
+    { name: 'o', weight: 0.30 },
+    { name: 'c', weight: 0.25 }
+  ],
+  threshold: 0.35,
+  distance: 200,
+  includeMatches: true,
+  ignoreLocation: true,
+  minMatchCharLength: 2,
+  findAllMatches: true
+});
+
+// ── Helpers ──
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function fmt$(v) {
+  if (v >= 10000000) return '\u20B9' + (v/10000000).toFixed(1).replace(/\.0$/,'') + ' Cr';
+  if (v >= 100000) return '\u20B9' + (v/100000).toFixed(1).replace(/\.0$/,'') + ' L';
+  return '\u20B9' + v.toLocaleString('en-IN');
+}
+
+function fmtDate(d) {
+  return new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+}
+
+function highlight(text, indices) {
+  if (!indices || !indices.length) return esc(text);
+  const sorted = [...indices].sort((a,b) => a[0]-b[0]);
+  let r = '', p = 0;
+  for (const [s,e] of sorted) {
+    if (s < p) continue;
+    r += esc(text.slice(p,s)) + '<mark>' + esc(text.slice(s,e+1)) + '</mark>';
+    p = e+1;
+  }
+  return r + esc(text.slice(p));
+}
+
+function matchIdx(matches, key) {
+  if (!matches) return null;
+  const m = matches.find(x => x.key === key);
+  return m ? m.indices : null;
+}
+
+function badgeCls(t) {
+  if (t === 'Active') return 'badge-active';
+  if (t === 'Strike Off') return 'badge-strikeoff';
+  if (t === 'Amalgamated') return 'badge-amalgamated';
+  return 'badge-liquidation';
+}
+
+// ── Icons ──
+const IC = {
+  map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+  coin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M15 9.354a4 4 0 1 0 0 5.292"/><line x1="12" y1="6" x2="12" y2="18"/></svg>',
+  hash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h18"/></svg>'
+};
+
+// ── Card ──
+function card(co, matches) {
+  const nameH = highlight(co.n, matchIdx(matches,'n'));
+  const cinH = highlight(co.c, matchIdx(matches,'c'));
+  let oldH = '';
+  if (co.o) {
+    oldH = '<div class="card-old-name">Formerly: ' + highlight(co.o, matchIdx(matches,'o')) + '</div>';
+  }
+  return '<div class="card"><div class="card-row-top"><div class="card-name">' + nameH + '</div><span class="badge ' + badgeCls(co.t) + '"><span class="badge-dot"></span>' + esc(co.t) + '</span></div>' + oldH + '<div class="card-meta"><span class="meta">' + IC.hash + '<span class="meta-cin">' + cinH + '</span></span><span class="meta">' + IC.map + esc(co.s) + '</span><span class="meta">' + IC.cal + fmtDate(co.i) + '</span><span class="meta">' + IC.coin + fmt$(co.p) + '</span></div></div>';
+}
+
+// ── States ──
+function emptyState(q) {
+  return '<div class="state-box"><div class="state-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><div class="state-title">No companies found</div><div class="state-desc">Nothing matched \u201C' + esc(q) + '\u201D with the current filters.</div><div class="state-tips"><span class="state-tip">Check for extra spaces or try fewer words</span><span class="state-tip">Search by CIN if you have one</span><span class="state-tip">Try the old or former name</span><span class="state-tip">Clear filters to widen the search</span></div></div>';
+}
+
+function initialState() {
+  return '<div class="state-box"><div class="state-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><div class="state-title">Search 600 companies</div><div class="state-desc">Type a company name, former name or CIN number. Fuzzy matching will find it even with spelling mistakes.</div></div>';
+}
+
+// ── Main search ──
+function search() {
+  const q = inp.value.trim();
+  const sf = stateF.value;
+  const tf = statusF.value;
+
+  clearB.classList.toggle('show', !!q);
+  shortH.classList.toggle('hide', !!q || document.activeElement === inp);
+  tryR.style.display = q ? 'none' : '';
+  stateF.classList.toggle('active', !!sf);
+  statusF.classList.toggle('active', !!tf);
+
+  if (!q && !sf && !tf) {
+    out.innerHTML = initialState();
+    info.textContent = '';
+    return;
+  }
+
+  let results;
+  if (q) {
+    results = fuse.search(q).map(r => ({ co: r.item, m: r.matches }));
+  } else {
+    results = D.slice().sort((a,b) => a.n.localeCompare(b.n)).map(c => ({ co: c, m: null }));
+  }
+
+  if (sf) results = results.filter(r => r.co.s === sf);
+  if (tf) results = results.filter(r => r.co.t === tf);
+
+  if (!results.length) {
+    out.innerHTML = emptyState(q || [sf, tf].filter(Boolean).join(', '));
+    info.textContent = '0 results';
+    return;
+  }
+
+  const max = 50;
+  const shown = Math.min(results.length, max);
+  const html = results.slice(0, max).map(r => card(r.co, r.m)).join('');
+  out.innerHTML = '<div class="results">' + html + '</div>';
+
+  if (results.length > max) {
+    info.textContent = shown + ' of ' + results.length + ' \u2014 refine your search';
+  } else {
+    info.textContent = results.length + ' result' + (results.length === 1 ? '' : 's');
+  }
+}
+
+// ── Events ──
+let debounce;
+inp.addEventListener('input', () => { clearTimeout(debounce); debounce = setTimeout(search, 120); });
+stateF.addEventListener('change', search);
+statusF.addEventListener('change', search);
+clearB.addEventListener('click', () => { inp.value = ''; inp.focus(); search(); });
+
+inp.addEventListener('focus', () => shortH.classList.add('hide'));
+inp.addEventListener('blur', () => { if (!inp.value) shortH.classList.remove('hide'); });
+
+$$('.chip').forEach(c => {
+  c.addEventListener('click', () => { inp.value = c.dataset.q; inp.focus(); search(); });
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) {
+    e.preventDefault(); inp.focus(); inp.select();
+  }
+  if (e.key === 'Escape' && document.activeElement === inp) inp.blur();
+});
+
+search();
+</script>
+</body>
+</html>
